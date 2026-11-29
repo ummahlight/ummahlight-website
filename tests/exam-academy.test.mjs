@@ -20,6 +20,17 @@ test('original practice covers WAEC, NECO, JAMB/UTME and IELTS with explanations
   assert.match(academy,/examPassage/);
 });
 
+test('NECO has ten original questions in each core subject and IELTS Reading has three passages',()=>{
+  for(const subject of ['Mathematics','English Language','Biology','Chemistry','Physics','Geography']){
+    const n=[...academy.matchAll(new RegExp(`\\{exam:'NECO',subject:'${subject}'`,'g'))].length;
+    assert.equal(n,10,`Expected 10 NECO ${subject} practice questions`);
+  }
+  assert.equal([...academy.matchAll(/\{exam:'IELTS',subject:'Reading'/g)].length,18);
+  assert.ok(academy.includes('const passageTrees='));
+  assert.ok(academy.includes('const passageLearning='));
+  assert.match(academy,/not official past-paper questions/);
+});
+
 test('practice supports subject filtering, scoring, answer feedback and a bounded timer',()=>{
   for(const feature of ['examSubject','examLength','examScore','examFeedback','setInterval','remaining<=0'])assert.ok(academy.includes(feature),`Missing ${feature}`);
 });

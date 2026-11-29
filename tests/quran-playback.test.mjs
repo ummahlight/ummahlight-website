@@ -30,3 +30,20 @@ test('Selected-reciter verse playback continues automatically and remains availa
   assert.ok(html.includes('playVerse(currentAyah+1,true)'));
   assert.ok(html.includes('selected-reciter verse playback'));
 });
+
+test('Play and Highlight follows ayah audio and marks the current verse accessibly',()=>{
+  assert.match(html,/id="playSurah"[^>]*>▶ Play &amp; Highlight Surah \(Ayah by Ayah\)/);
+  assert.match(html,/\$\('playSurah'\)\.addEventListener\('click',[\s\S]{0,200}playVerse\(0,true\)/);
+  assert.ok(html.includes("el.setAttribute('aria-current','true')"));
+  assert.ok(html.includes("el.classList.toggle('playing-ayah',active)"));
+});
+
+test('Verse progression only scrolls when the active ayah is outside the reading viewport',()=>{
+  assert.ok(html.includes("activeAyah.scrollIntoView({behavior:'smooth',block:'nearest'})"));
+  assert.ok(html.includes('rect.top<topLimit||rect.bottom>bottomLimit'));
+});
+
+test('Smooth single-stream background playback remains available as a separate option',()=>{
+  assert.match(html,/id="playSmoothSurah"[^>]*>▶ Smooth Background Audio/);
+  assert.match(html,/\$\('playSmoothSurah'\)\.addEventListener\('click',[\s\S]{0,200}playFullSurah\(\)/);
+});
