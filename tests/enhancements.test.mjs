@@ -21,7 +21,7 @@ test('Qibla requests permission and uses Kaaba coordinates',()=>{
   assert.match(script,/39\.826206/);
 });
 test('Offline shell refreshes scripts and does not cache third-party audio',()=>{
-  assert.match(sw,/ummahlight-shell-v6/);
+  assert.match(sw,/ummahlight-shell-v7/);
   assert.match(sw,/academy-expansion\.js/);
   assert.match(sw,/exam-academy\.js/);
   assert.match(sw,/origin!==self\.location\.origin/);
