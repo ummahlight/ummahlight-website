@@ -1,4 +1,4 @@
-const CACHE='ummahlight-shell-v3';
+const CACHE='ummahlight-shell-v4';
 const SHELL=['./','./index.html','./style.css','./app.js','./icon.svg','./manifest.webmanifest'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('ummahlight-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
@@ -7,16 +7,17 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin||r.headers.has('range'))return;
  e.respondWith((async()=>{
   try {
-   const res=await fetch(r);
+   const res=await fetch(r,{cache:'no-cache'});
    if(r.mode!=='navigate'&&/\.(css|js|svg|webmanifest|png)$/i.test(new URL(r.url).pathname)&&/text\/html/i.test(res.headers.get('content-type')||''))throw new Error('Unexpected HTML asset response');
    if(res.ok&&(r.mode==='navigate'||/\.(css|js|svg|webmanifest|png)$/.test(new URL(r.url).pathname))){
     try{const c=await caches.open(CACHE);await c.put(r,res.clone())}catch{}
    }
    return res;
   }catch{
-   const hit=await caches.match(r);
+   const current=await caches.open(CACHE);
+   const hit=await current.match(r);
    if(hit)return hit;
-   if(r.mode==='navigate')return (await caches.match('./index.html'))||Response.error();
+   if(r.mode==='navigate')return (await current.match('./index.html'))||Response.error();
    return Response.error();
   }
  })());
