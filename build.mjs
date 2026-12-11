@@ -1,7 +1,11 @@
 import fs from 'node:fs';
+const required = ['index.html','style.css','app.js','sw.js','manifest.webmanifest'];
+for (const file of required) {
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile() || fs.statSync(file).size === 0) throw new Error(`Missing or empty required build input: ${file}`);
+}
 fs.rmSync('dist',{recursive:true,force:true});
 fs.mkdirSync('dist');
-for(const file of ['index.html','style.css','app.js','sw.js','manifest.webmanifest','icon-192.png','icon-512.png','icon.svg','data','public']) {
+for(const file of [...required,'icon-192.png','icon-512.png','icon.svg','data','public']) {
   if(fs.existsSync(file)) fs.cpSync(file,'dist/'+file,{recursive:true});
 }
 
