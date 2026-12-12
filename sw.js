@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{
   try {
    const res=await fetch(r,{cache:'no-cache'});
    if(r.mode!=='navigate'&&/\.(css|js|svg|webmanifest|png)$/i.test(new URL(r.url).pathname)&&/text\/html/i.test(res.headers.get('content-type')||''))throw new Error('Unexpected HTML asset response');
-   if(res.ok&&(r.mode==='navigate'||/\.(css|js|svg|webmanifest|png)$/.test(new URL(r.url).pathname))){
+   if(res.ok&&res.status!==206&&(r.mode==='navigate'||/\.(css|js|svg|webmanifest|png)$/.test(new URL(r.url).pathname))){
     try{const c=await caches.open(CACHE);await c.put(r,res.clone())}catch{}
    }
    if(res.status>=500){
