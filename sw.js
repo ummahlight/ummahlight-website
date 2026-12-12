@@ -5,6 +5,8 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise
 self.addEventListener('fetch',e=>{
  const r=e.request;
  if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin||r.headers.has('range'))return;
+ // Leave media requests to the browser so streaming and seeking are not intercepted.
+ if(r.destination==='audio'||r.destination==='video')return;
  e.respondWith((async()=>{
   try {
    const res=await fetch(r,{cache:'no-cache'});
