@@ -7,6 +7,8 @@ self.addEventListener('fetch',e=>{
  if(r.method!=='GET'||new URL(r.url).origin!==self.location.origin||r.headers.has('range'))return;
  // Leave media requests to the browser so streaming and seeking are not intercepted.
  if(r.destination==='audio'||r.destination==='video')return;
+ // Release identity must bypass the offline shell and browser cache.
+ if(new URL(r.url).pathname==='/release.json'){e.respondWith(fetch(r,{cache:'no-store'}));return;}
  e.respondWith((async()=>{
   try {
    const res=await fetch(r,{cache:'no-cache'});
