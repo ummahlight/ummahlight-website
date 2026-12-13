@@ -297,7 +297,7 @@ body{background:#f7f6f0;color:#173932}
 <div class="wrap features"><div class="feature-grid" id="featureGrid"></div></div>
 <div class="wrap home-panels"><div class="showcase"><span class="eyebrow">WORLDWIDE ISLAMIC PRAYER FAMILY FOUNDATION</span><h2>Faith on screen.<br>Service in action.</h2><p>Islamic education, community programmes and WPF TV.</p><button class="btn gold" data-page="wpf">Explore WPF →</button></div><div class="donation"><span class="eyebrow" style="color:#8b681f">SUPPORT OUR GLOBAL ISLAMIC PROJECTS</span><h2>Give hope. Share knowledge. Support the Ummah.</h2><ul><li>Feed families facing hardship</li><li>Support widows and vulnerable people</li><li>Help children access Islamic education</li><li>Contribute to lasting community projects</li></ul><button class="btn dark" data-page="wpf">Explore Charity Projects →</button> <button class="btn gold" data-page="wpf" data-scroll-target="donate">Donate Now →</button></div></div>
 <div class="wrap"><section class="panel" aria-labelledby="education-support-title" style="margin:20px 0"><h2 id="education-support-title">Support UmmahLight education</h2><p>Help us keep Islamic and general educational resources freely accessible. Contributions are voluntary and support the development and maintenance of UmmahLight, separate from WPF charitable projects.</p><a class="btn dark" href="https://flutterwave.com/donate/c1tvddp2jivy" target="_blank" rel="noopener noreferrer">Support UmmahLight via Flutterwave ↗</a><p><small>Opens Flutterwave's hosted donation page in a new tab. Review the amount and payment frequency before confirming.</small></p></section></div><div class="wrap"><div class="impact"><button type="button" data-page="quran"><strong>Qur’an</strong><small>Read & reflect →</small></button><button type="button" data-page="learn"><strong>Knowledge</strong><small>Study & learn →</small></button><button type="button" data-page="wpf"><strong>Community</strong><small>Care & connect →</small></button><button type="button" data-page="wpf" data-scroll-target="donate"><strong>Sadaqah</strong><small>Serve & support →</small></button></div></div></section>
-<section id="quran" class="view"><div class="wrap content"><div class="section-header"><div><span class="eyebrow" style="color:#98722b">THE HOLY QUR’AN</span><h1 class="section-title">Read &amp; listen</h1><p class="section-sub">Continuous recitation · Your place is saved automatically.</p></div></div><div class="q-entry"><button type="button" class="btn dark" id="qOpenReader">Qur’an</button><button type="button" class="btn gold" id="qOpenAcademy">Tajweed lessons</button></div><div class="panel" id="qReaderPanel"><div id="listenBar">
+<section id="quran" class="view"><div class="wrap content"><div class="section-header"><div><span class="eyebrow" style="color:#98722b">THE HOLY QUR’AN</span><h1 class="section-title">Read &amp; listen</h1><p class="section-sub">Continuous recitation · Background playback · Saved position.</p></div></div><div class="q-entry"><button type="button" class="btn dark" id="qOpenReader">Qur’an</button><button type="button" class="btn gold" id="qOpenAcademy">Tajweed lessons</button></div><div class="panel" id="qReaderPanel"><div id="listenBar">
 <div class="listenRow"><label for="reciter">Reciter · 53 voices<select id="reciter" aria-label="Choose reciter"></select></label><button id="playSurah" type="button">▶ Play</button></div>
 <div id="qStatus" role="status">Choose a reciter and press Play.</div><progress id="qProgress" max="1" value="0" aria-label="Surah progress"></progress></div>
 <audio id="qAudio" preload="none" hidden></audio>
@@ -429,12 +429,39 @@ document.addEventListener('resume',()=>returnAudioQ());
 const repeatQ=$('repeatQ');
 let roundQ=1,repeatModeQ='auto';
 repeatQ.value='auto';
+// Keep the media element active through boundaries. Native loops do not emit ended.
+let lastTimeQ=0,lateTextQ=false,preloadQ=null,preparedQ='';
+function syncLoopQ(){
+ qPlayer.loop=repeatModeQ==='loop'||(repeatModeQ==='auto'?document.hidden===true:roundQ<Number(repeatModeQ))
+}
+function warmQ(){
+ if(!activeQ||repeatModeQ!=='auto'||!Number.isFinite(qPlayer.duration)||qPlayer.duration-qPlayer.currentTime>12||typeof Audio==='undefined')return;
+ const n=chapter%114+1,target=audioCatalog.get(keyQ(n))?.url||urlQ(n);
+ if(preparedQ===target)return;
+ preparedQ=target;
+ if(!preloadQ)preloadQ=new Audio();
+ preloadQ.preload='metadata';preloadQ.src=target
+}
+function boundaryQ(){
+ if(!activeQ||!sourceQ||pendingCallQ||qPlayer.error||qPlayer.ended||!qPlayer.loop)return false;
+ const t=qPlayer.currentTime,d=qPlayer.duration;
+ if(!Number.isFinite(d)||d<=0||t>Math.min(2,d*.2))return false;
+ // Screen-off timeupdate delivery can be sparse. The native loop seeks to zero.
+ const wrapped=lastTimeQ>=Math.max(d*.7,d-6);
+ const backgroundSeek=document.hidden&&qPlayer.seeking&&t<.1&&lastTimeQ>2;
+ if(!wrapped&&!backgroundSeek)return false;
+ lastTimeQ=0;offsetQ=0;lastSaveQ=-1;
+ if(repeatModeQ==='auto'){changeQ(chapter%114+1,true);return true}
+ roundQ++;syncLoopQ();markQ(-1);saveQ();drawQ();return false
+}
+qPlayer.addEventListener('seeking',boundaryQ);
+qPlayer.addEventListener('seeked',boundaryQ);
 function repeatLabelQ(){
  if(repeatModeQ==='auto')return '';
  return repeatModeQ==='loop'?' · Loop '+roundQ:' · '+roundQ+' of '+repeatModeQ
 }
 repeatQ.onchange=()=>{
- repeatModeQ=repeatQ.value;roundQ=1;
+ repeatModeQ=repeatQ.value;roundQ=1;syncLoopQ();if(repeatModeQ==='auto')catalogQ(chapter%114+1);
  $('repeatNote').textContent=repeatModeQ==='auto'?'Continue to the next surah automatically.':repeatModeQ==='loop'?'This surah repeats until you pause.':'Stops after '+repeatModeQ+(repeatModeQ==='1'?' play.':' plays.');
  drawQ()
 };
@@ -465,7 +492,8 @@ function markQ(i){
 }
 function tickQ(){
  if(pendingCallQ||!sourceQ||qPlayer.ended||qPlayer.readyState<1)return;
- offsetQ=qPlayer.currentTime;
+ if(boundaryQ())return;
+ lastTimeQ=offsetQ=qPlayer.currentTime;warmQ();
  $('qProgress').value=qPlayer.duration?offsetQ/qPlayer.duration:0;
  if(Math.floor(offsetQ/4)!==lastSaveQ){saveQ();lastSaveQ=Math.floor(offsetQ/4)}
  if(rowsQ.length){let i=rowsQ.findIndex(t=>t.timestamp_from>offsetQ*1000);if(i<0)i=rowsQ.length;
@@ -487,32 +515,34 @@ function failedQ(){
 function startQ(fallback=false){
  if(sessionQ?.state==="interrupted"&&sourceQ){activeQ=true;interruptedQ();return}
  clearReturnQ();
- clearTimeout(timerQ);timerQ=null;activeQ=true;const turn=++requestQ;
+ clearTimeout(timerQ);timerQ=null;activeQ=true;const turn=++requestQ;syncLoopQ();
  const item=audioCatalog.get(keyQ());
  if(!sourceQ||fallback||qPlayer.error||qPlayer.ended){
  const target=!fallback&&item?item.url:urlQ(chapter);
  rowsQ=target===item?.url?item.rows:[];
- sourceQ=target;qPlayer.src=target;
+ lastTimeQ=0;sourceQ=target;qPlayer.src=target;
  if(offsetQ>0)qPlayer.currentTime=offsetQ;
  }
  metadataQ();drawQ('Loading · '+labelQ());
  qPlayer.play().catch(e=>{if(turn!==requestQ||!activeQ)return;
  if(e.name==='NotAllowedError'){stopQ();drawQ('Playback interrupted. Tap to continue.')}else failedQ()});
- catalogQ(chapter%114+1)
+ if(repeatModeQ==='auto')catalogQ(chapter%114+1)
 }
 function changeQ(n,play=activeQ){
- roundQ=1;
+ lastTimeQ=0;roundQ=1;preparedQ='';
  clearReturnQ();
  requestQ++;clearTimeout(timerQ);timerQ=null;retryQ=0;sourceQ='';rowsQ=[];offsetQ=0;lastSaveQ=-1;
- qPlayer.pause();chapter=n;chapterMenu.value=n;activeQ=play;markQ(-1);$('qProgress').value=0;saveQ();drawQ();
+ if(!play)qPlayer.pause();chapter=n;chapterMenu.value=n;activeQ=play;markQ(-1);$('qProgress').value=0;saveQ();drawQ();
  if(play)startQ();else{qPlayer.removeAttribute('src');qPlayer.load()}
- loadSurah();catalogQ(n)
+ if(document.hidden){lateTextQ=true;loadVersion++}else{lateTextQ=false;loadSurah()}
+ catalogQ(n)
 }
 toggleQ.onclick=()=>{if(activeQ)stopQ();else{retryQ=0;startQ()}};
 voiceMenu.onchange=()=>changeQ(chapter);
 chapterMenu.onchange=()=>changeQ(Number(chapterMenu.value));
-qPlayer.addEventListener('ended',()=>{
+function finishChapterQ(){
  if(!activeQ||!qPlayer.ended)return;
+ lastTimeQ=0;
  if(repeatModeQ==='auto'){changeQ(chapter%114+1,true);return}
  const finished=repeatModeQ!=='loop'&&roundQ>=Number(repeatModeQ);
  clearReturnQ();clearTimeout(timerQ);timerQ=null;retryQ=0;requestQ++;
@@ -525,13 +555,25 @@ qPlayer.addEventListener('ended',()=>{
   drawQ(labelQ()+' · Completed '+repeatModeQ+(repeatModeQ==='1'?' play':' plays'));return
  }
  roundQ++;qPlayer.currentTime=0;startQ()
-});
+}
+qPlayer.addEventListener('ended',finishChapterQ);
+function checkReturnQ(){
+ if(activeQ&&qPlayer.ended)finishChapterQ();
+ if(!document.hidden&&lateTextQ){lateTextQ=false;loadSurah()}
+}
+window.addEventListener('pageshow',checkReturnQ);
+document.addEventListener('resume',checkReturnQ);
 qPlayer.addEventListener('error',()=>{if(qPlayer.error&&sourceQ)failedQ()});
 qPlayer.addEventListener('timeupdate',tickQ);
 qPlayer.addEventListener('playing',()=>{if(!activeQ){qPlayer.pause();return}if(sessionQ?.state==="interrupted"){interruptedQ();return}clearReturnQ();retryQ=0;clearTimeout(timerQ);timerQ=null;drawQ()});
 qPlayer.addEventListener('pause',()=>{if(qPlayer.paused)interruptedQ()});
 window.addEventListener('pagehide',saveQ);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)captureQ();else{if(!pendingCallQ)tickQ();returnAudioQ()}});
+document.addEventListener('visibilitychange',()=>{
+ checkReturnQ();
+ if(document.hidden){syncLoopQ();captureQ();lastTimeQ=offsetQ;return}
+ if(!pendingCallQ)tickQ();
+ syncLoopQ();returnAudioQ()
+});
 if('mediaSession' in navigator)for(const [action,fn] of Object.entries({play:()=>startQ(),pause:stopQ,stop:stopQ,nexttrack:()=>changeQ(chapter%114+1,true),previoustrack:()=>changeQ(chapter===1?114:chapter-1,true)}))try{navigator.mediaSession.setActionHandler(action,fn)}catch{}
 async function initQuran(){
  drawQ();catalogQ(chapter);loadSurah();
