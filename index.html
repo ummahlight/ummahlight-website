@@ -260,6 +260,28 @@ body{background:#f7f6f0;color:#173932}
 }
 @media(min-width:350px) and (max-width:390px){#heroPrayers{grid-template-columns:1fr 1fr;gap:0 10px}#heroPrayers .prayer-row,#heroPrayers strong{font-size:15px}}
 @media(max-width:349px){#home .feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#home .feature:last-child{grid-column:auto;flex-direction:column;gap:5px}}
+</style><style>
+#quran .readTools{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+#quran .readTools>label,#quran .sizeTools{background:#ecf6f0;color:#073e36;padding:12px;border:1px solid #81b39f;border-radius:14px;font-size:17px;font-weight:800}
+#quran .readTools .repeatBox{background:#fff2cb;border-color:#bb8528;color:#573800}
+#quran #repeatNote{display:block;font-size:14px;line-height:1.4;margin-top:5px;font-weight:600}
+#quran .sizeTools{display:grid;grid-column:1/-1;grid-template-columns:1.5fr 1fr 1fr;gap:12px;background:#07483f}
+#quran .sizeTools label{color:#fff;font-size:16px;font-weight:700;display:grid;gap:5px;grid-template-columns:1fr 1fr}
+#quran .sizeTools label:first-child{display:block}
+#quran .sizeTools button{background:#ffdc8c;color:#12382e;border:1px solid #ffebbe;font-size:19px;border-radius:10px;min-height:44px;padding:4px;margin:0}
+#quran .sizeTools select,#quran .readTools>label select{color:#06372f;background:#fff;border:2px solid #348272;font-size:17px;font-weight:600}
+#quran .sizeTools label span{grid-column:1/-1}
+#quran .q-settings summary{color:#073f35;font-size:17px}
+@media(max-width:680px){#quran .readTools{grid-template-columns:minmax(0,1fr)}#quran .sizeTools{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#quran .sizeTools label:first-child{grid-column:1/-1}#quran .sizeTools label{font-size:15px}#quran .readTools>label{padding:8px 10px}}
+</style><style>
+#quran #verses .ayah .arabic{font-size:var(--arabic-user-size,39px)!important;line-height:1.9!important}
+#quran #verses .ayah .meaning{font-size:var(--english-user-size,19px)!important;line-height:1.72!important}
+#quran:not(.q-stacked):not(.q-no-meaning) #verses .ayah{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)!important}
+#quran:not(.q-stacked):not(.q-no-meaning) #verses .ayah .arabic{grid-column:2!important;grid-row:2!important}
+#quran:not(.q-stacked):not(.q-no-meaning) #verses .ayah .meaning{grid-column:1!important;grid-row:2!important}
+#quran #verses .ayah :is(.ayah-top,.translit,.ayah-actions){grid-column:1/-1}
+#quran #verses .ayah .ayah-actions{grid-row:5}
+#quran #verses .ayah .translit{grid-row:4}
 </style></head><body>
 <div class="topline"><div class="wrap"><span id="today">Welcome to UmmahLight</span><span>“And cooperate in righteousness and piety.” — Qur’an 5:2</span><div class="welcomeWindow"><div class="welcomeTrack"><strong>Welcome to the official website of Worldwide Islamic Prayer Family Foundation</strong><strong aria-hidden="true">Welcome to the official website of Worldwide Islamic Prayer Family Foundation</strong></div></div><button type="button" id="welcomeMotion" aria-label="Pause welcome message">Ⅱ</button></div></div>
 <header class="masthead"><div class="wrap"><a href="#home" class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="32" height="32" fill="currentColor"><path d="M23 4a16 16 0 1 0 13 23A15 15 0 0 1 23 4Z"/><path d="m28 7 1.8 5.2 5.2 1.8-5.2 1.8L28 21l-1.8-5.2L21 14l5.2-1.8Z"/></svg></span><span><strong>UmmahLight</strong><small>WORLDWIDE ISLAMIC PRAYER FAMILY FOUNDATION</small></span></a><button class="menu" id="menu" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="nav" id="nav" aria-label="Main navigation"><button data-page="home" class="active">⌂ Home</button><button data-page="quran">Qur’an</button><button data-page="hadith">Hadith</button><button data-page="learn">Learn Islam</button><button data-page="dua">Du’a & Dhikr</button><button data-page="prayer">Prayer Times</button><button data-page="history">Seerah & History</button><button data-page="qa">Islamic Q&A</button><button data-page="wpf">WPF</button></nav></div></header>
@@ -273,7 +295,9 @@ body{background:#f7f6f0;color:#173932}
 <div class="listenRow"><label for="reciter">Reciter · 53 voices<select id="reciter" aria-label="Choose reciter"></select></label><button id="playSurah" type="button">▶ Play</button></div>
 <div id="qStatus" role="status">Choose a reciter and press Play.</div><progress id="qProgress" max="1" value="0" aria-label="Surah progress"></progress></div>
 <audio id="qAudio" preload="none" hidden></audio>
-<div class="readTools"><label>Surah<select id="surah" aria-label="Choose surah"></select></label><details class="q-settings"><summary>Reading settings</summary><div class="q-settings-grid"><label>Translation<select id="translation"><option value="en.sahih">Sahih International</option><option value="en.pickthall">Pickthall</option><option value="en.asad">Muhammad Asad</option></select></label><label class="check"><input id="translit" type="checkbox"> Transliteration</label><label class="check"><input id="showMeaning" type="checkbox" checked> Translation</label><label>Reading layout<select id="readingLayout"><option value="parallel">Side by side</option><option value="stacked">Arabic above translation</option></select></label><label>Arabic size <button type="button" class="mini-button" id="arabicSmaller" aria-label="Reduce Arabic text size">A−</button> <button type="button" class="mini-button" id="arabicLarger" aria-label="Increase Arabic text size">A+</button></label><label>Translation size <button type="button" class="mini-button" id="englishSmaller" aria-label="Reduce translation text size">A−</button> <button type="button" class="mini-button" id="englishLarger" aria-label="Increase translation text size">A+</button></label></div></details></div><div class="quran-reader"><div class="surah-heading"><h3 id="surahArabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h3><p id="surahSubtitle">The Holy Qur’an</p></div><div id="verses"></div></div><p class="reading-notes">Text and translations from AlQuran Cloud. Audio from QuranicAudio and Quran.com. Translation, audio and transliteration availability may vary. Please verify editions against trusted published sources.</p></div>
+<div class="readTools"><label>Surah<select id="surah" aria-label="Choose surah"></select></label><label class="repeatBox">Repeat surah<select id="repeatQ" aria-label="Repeat surah"><option value="auto">Auto · Next surah</option><option value="loop">Repeat continuously</option><option value="1">Play once</option><option value="2">Play twice</option><option value="3">Play 3 times</option><option value="5">Play 5 times</option><option value="7">Play 7 times</option><option value="10">Play 10 times</option><option value="20">Play 20 times</option><option value="30">Play 30 times</option><option value="33">Play 33 times</option><option value="40">Play 40 times</option><option value="50">Play 50 times</option><option value="70">Play 70 times</option><option value="99">Play 99 times</option><option value="100">Play 100 times</option></select><small id="repeatNote">Continue to the next surah automatically.</small></label>
+<div class="sizeTools"><label>Reading layout<select id="readingLayout"><option value="parallel">Side by side</option><option value="stacked">Arabic above translation</option></select></label><label><span>Arabic size</span> <button type="button" class="mini-button" id="arabicSmaller" aria-label="Reduce Arabic text size">A−</button> <button type="button" class="mini-button" id="arabicLarger" aria-label="Increase Arabic text size">A+</button></label><label><span>Translation size</span> <button type="button" class="mini-button" id="englishSmaller" aria-label="Reduce translation text size">A−</button> <button type="button" class="mini-button" id="englishLarger" aria-label="Increase translation text size">A+</button></label></div>
+<details class="q-settings"><summary>Translation &amp; transliteration settings</summary><div class="q-settings-grid"><label>Translation<select id="translation"><option value="en.sahih">Sahih International</option><option value="en.pickthall">Pickthall</option><option value="en.asad">Muhammad Asad</option></select></label><label class="check"><input id="translit" type="checkbox"> Transliteration</label><label class="check"><input id="showMeaning" type="checkbox" checked> Translation</label></div></details></div><div class="quran-reader"><div class="surah-heading"><h3 id="surahArabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h3><p id="surahSubtitle">The Holy Qur’an</p></div><div id="verses"></div></div><p class="reading-notes">Text and translations from AlQuran Cloud. Audio from QuranicAudio and Quran.com. Translation, audio and transliteration availability may vary. Please verify editions against trusted published sources.</p></div>
 <div class="panel q-academy" id="quranAcademy" hidden><span class="eyebrow" style="color:#98722b">UMMAHLIGHT QUR’AN ACADEMY</span><h2>Learn Qur’an & Tajweed</h2><p>Start with Arabic letters, develop accurate reading habits, and practise with your favourite reciter. These introductory lessons complement study with a qualified teacher.</p>
 <p><strong>Noor Al-Bayan-inspired learning pathway:</strong> Expanded structured foundational and practice lessons, a knowledge check, and saved progress in this browser. This is not an official reproduction of the Noor Al-Bayan textbook.</p>
 <div class="q-course-progress"><strong id="qCourseProgress">Loading lesson progress…</strong><div class="q-progress-track"><div id="qProgressFill"></div></div></div>
@@ -393,11 +417,23 @@ sessionQ?.addEventListener('statechange',()=>{
 window.addEventListener('focus',()=>returnAudioQ());
 window.addEventListener('pageshow',()=>returnAudioQ());
 document.addEventListener('resume',()=>returnAudioQ());
+const repeatQ=$('repeatQ');
+let roundQ=1,repeatModeQ='auto';
+repeatQ.value='auto';
+function repeatLabelQ(){
+ if(repeatModeQ==='auto')return '';
+ return repeatModeQ==='loop'?' · Loop '+roundQ:' · '+roundQ+' of '+repeatModeQ
+}
+repeatQ.onchange=()=>{
+ repeatModeQ=repeatQ.value;roundQ=1;
+ $('repeatNote').textContent=repeatModeQ==='auto'?'Continue to the next surah automatically.':repeatModeQ==='loop'?'This surah repeats until you pause.':'Stops after '+repeatModeQ+(repeatModeQ==='1'?' play.':' plays.');
+ drawQ()
+};
 function drawQ(message){
  if(pendingCallQ)message=labelQ()+' · Waiting for audio to return';
  toggleQ.textContent=activeQ?'Ⅱ Pause':offsetQ>0?'▶ Resume':'▶ Play';
  toggleQ.setAttribute('aria-label',activeQ?'Pause':offsetQ>0?'Resume':'Play');
- $('qStatus').textContent=message||labelQ()+(currentQ>=0?' · Ayah '+(currentQ+1):'')+(activeQ?' · Playing':offsetQ>0?' · Paused':' · Ready');
+ $('qStatus').textContent=message||labelQ()+(currentQ>=0?' · Ayah '+(currentQ+1):'')+repeatLabelQ()+(activeQ?' · Playing':offsetQ>0?' · Paused':' · Ready');
  if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=activeQ&&!pendingCallQ?'playing':'paused'}catch{}
 }
 async function catalogQ(n){
@@ -456,6 +492,7 @@ function startQ(fallback=false){
  catalogQ(chapter%114+1)
 }
 function changeQ(n,play=activeQ){
+ roundQ=1;
  clearReturnQ();
  requestQ++;clearTimeout(timerQ);timerQ=null;retryQ=0;sourceQ='';rowsQ=[];offsetQ=0;lastSaveQ=-1;
  qPlayer.pause();chapter=n;chapterMenu.value=n;activeQ=play;markQ(-1);$('qProgress').value=0;saveQ();drawQ();
@@ -465,7 +502,21 @@ function changeQ(n,play=activeQ){
 toggleQ.onclick=()=>{if(activeQ)stopQ();else{retryQ=0;startQ()}};
 voiceMenu.onchange=()=>changeQ(chapter);
 chapterMenu.onchange=()=>changeQ(Number(chapterMenu.value));
-qPlayer.addEventListener('ended',()=>{if(activeQ&&qPlayer.ended)changeQ(chapter%114+1,true)});
+qPlayer.addEventListener('ended',()=>{
+ if(!activeQ||!qPlayer.ended)return;
+ if(repeatModeQ==='auto'){changeQ(chapter%114+1,true);return}
+ const finished=repeatModeQ!=='loop'&&roundQ>=Number(repeatModeQ);
+ clearReturnQ();clearTimeout(timerQ);timerQ=null;retryQ=0;requestQ++;
+ offsetQ=0;lastSaveQ=-1;currentQ=-1;
+ document.querySelector('#verses .playing-ayah')?.classList.remove('playing-ayah');
+ $('qProgress').value=0;saveQ();
+ if(finished){
+  activeQ=false;roundQ=1;sourceQ='';rowsQ=[];
+  qPlayer.removeAttribute('src');qPlayer.load();
+  drawQ(labelQ()+' · Completed '+repeatModeQ+(repeatModeQ==='1'?' play':' plays'));return
+ }
+ roundQ++;qPlayer.currentTime=0;startQ()
+});
 qPlayer.addEventListener('error',()=>{if(qPlayer.error&&sourceQ)failedQ()});
 qPlayer.addEventListener('timeupdate',tickQ);
 qPlayer.addEventListener('playing',()=>{if(!activeQ){qPlayer.pause();return}if(sessionQ?.state==="interrupted"){interruptedQ();return}clearReturnQ();retryQ=0;clearTimeout(timerQ);timerQ=null;drawQ()});
