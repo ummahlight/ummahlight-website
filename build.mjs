@@ -17,3 +17,11 @@ const releaseSha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || 
 const releaseBranch = process.env.CF_PAGES_BRANCH || '';
 fs.writeFileSync('dist/release.json', JSON.stringify({commit: /^[a-f0-9]{40}$/i.test(releaseSha) ? releaseSha : null, branch: releaseBranch || null}) + '\n');
 fs.appendFileSync('dist/_headers', '/release.json\n  Cache-Control: no-store\n');
+
+// Isolate each deployed shell so a failed install cannot overwrite the active release cache.
+if (/^[a-f0-9]{40}$/i.test(releaseSha)) {
+  const worker = fs.readFileSync('dist/sw.js', 'utf8');
+  const marker = "const CACHE='ummahlight-shell-v5';";
+  if (!worker.includes(marker)) throw new Error('Missing service worker cache version marker');
+  fs.writeFileSync('dist/sw.js', worker.replace(marker, `const CACHE='ummahlight-shell-${releaseSha.toLowerCase()}';`));
+}
