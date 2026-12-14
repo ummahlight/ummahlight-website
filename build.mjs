@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 const required = ['index.html','style.css','app.js','sw.js','manifest.webmanifest'];
 for (const file of required) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile() || fs.statSync(file).size === 0) throw new Error(`Missing or empty required build input: ${file}`);
@@ -19,9 +20,22 @@ fs.writeFileSync('dist/release.json', JSON.stringify({commit: /^[a-f0-9]{40}$/i.
 fs.appendFileSync('dist/_headers', '/release.json\n  Cache-Control: no-store\n');
 
 // Isolate each deployed shell so a failed install cannot overwrite the active release cache.
-if (/^[a-f0-9]{40}$/i.test(releaseSha)) {
+const hash = createHash('sha256');
+function hashTree(dir) {
+  for (const entry of fs.readdirSync(dir, {withFileTypes:true}).sort((a,b)=>a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+    const path = dir + '/' + entry.name;
+    if (entry.isDirectory()) hashTree(path);
+    else if (entry.isFile()) {
+      hash.update(JSON.stringify([path, fs.statSync(path).size]));
+      hash.update(fs.readFileSync(path));
+    }
+  }
+}
+hashTree('dist');
+const cacheVersion = /^[a-f0-9]{40}$/i.test(releaseSha) ? releaseSha.toLowerCase() : hash.digest('hex');
+{
   const worker = fs.readFileSync('dist/sw.js', 'utf8');
   const marker = "const CACHE='ummahlight-shell-v5';";
   if (!worker.includes(marker)) throw new Error('Missing service worker cache version marker');
-  fs.writeFileSync('dist/sw.js', worker.replace(marker, `const CACHE='ummahlight-shell-${releaseSha.toLowerCase()}';`));
+  fs.writeFileSync('dist/sw.js', worker.replace(marker, `const CACHE='ummahlight-shell-${cacheVersion}';`));
 }
