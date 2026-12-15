@@ -149,7 +149,7 @@ function playVerse(i,auto=false){fullSurahMode=false;const player=$('qAudio');if
 function showResume(){
 try{const p=JSON.parse(localStorage.getItem('ul-position'));if(!p||!Array.from($('reciter').options).some(o=>o.value===p.voice))return;
 const b=$('resumeVerse');b.hidden=false;b.textContent='Resume surah '+p.surah+(p.verse>=0?' · ayah '+(p.verse+1):' · '+Math.floor(p.time/60)+'m '+Math.floor(p.time%60)+'s');
-b.onclick=async()=>{b.hidden=true;$('surah').value=p.surah;$('reciter').value=p.voice;const expected=loadVersion+1;await loadSurah();if(expected!==loadVersion)return;const a=$('qAudio');if(!a)return;
+b.onclick=async()=>{b.hidden=true;$('surah').value=p.surah;$('reciter').value=p.voice;const expected=loadVersion+1;const loaded=await loadSurah();if(expected!==loadVersion||!loaded)return;const a=$('qAudio');if(!a)return;
 if(p.verse<0)playFullSurah();else playVerse(p.verse,true);
 if(p.time>0)a.currentTime=p.time};
 }catch{}
