@@ -16,7 +16,7 @@ self.addEventListener('fetch',e=>{
    if(res.ok&&res.status!==206&&(r.mode==='navigate'||/\.(css|js|svg|webmanifest|png)$/.test(new URL(r.url).pathname))){
     try{const c=await caches.open(CACHE);await c.put(r,res.clone())}catch{}
    }
-   if(res.status>=500){
+   if(res.status>=500||res.status===404){
     const cached=await (await caches.open(CACHE)).match(r);
     if(cached)return cached;
    }
