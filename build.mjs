@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-const required = ['index.html','style.css','app.js','sw.js','manifest.webmanifest'];
+const required = ['index.html','style.css','app.js','sw.js','manifest.webmanifest','icon.svg'];
 for (const file of required) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile() || fs.statSync(file).size === 0) throw new Error(`Missing or empty required build input: ${file}`);
 }
