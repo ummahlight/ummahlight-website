@@ -15,7 +15,7 @@ fs.writeFileSync('dist/_headers', [ '/', '  Cache-Control: no-cache', '/index.ht
 
 // Public deployment provenance; never expose arbitrary environment variables.
 const releaseSha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
-const releaseBranch = process.env.CF_PAGES_BRANCH || '';
+const releaseBranch = process.env.CF_PAGES_BRANCH || process.env.GITHUB_REF_NAME || '';
 fs.writeFileSync('dist/release.json', JSON.stringify({commit: /^[a-f0-9]{40}$/i.test(releaseSha) ? releaseSha : null, branch: releaseBranch || null}) + '\n');
 fs.appendFileSync('dist/_headers', '/release.json\n  Cache-Control: no-store\n');
 
