@@ -1,13 +1,17 @@
 # UmmahLight Compact — replacement website
 
-A static HTML/CSS/JS website with a Netlify AI function. No npm build step is needed.
+A static HTML/CSS/JS website with a production build for Cloudflare Pages. The legacy Netlify AI function requires a separate compatible backend.
 
-## Deploy
-1. Back up your existing GitHub repository or create a new repository.
-2. Upload the **contents** of this folder (not the outer folder) to the root of the GitHub repository. Remove old root website files that are no longer used, especially old build scripts and old `package.json` if you are replacing the previous project completely.
-3. On Netlify connect the repository. Base directory: blank. Build command: blank. Publish directory: `.`. Functions directory: `netlify/functions`.
-4. Add environment variable `OPENAI_API_KEY` in Netlify project configuration (never in GitHub). Optionally `OPENAI_MODEL` (default `gpt-4o-mini`). Redeploy after adding environment variables. A funded API account may be required; ChatGPT subscriptions do not include API usage.
-5. Test Quran, transliteration, prayer times, and AI on the deployed site. API calls require an internet connection.
+## Production deployment (Cloudflare Pages)
+
+- Production branch: `main`.
+- Framework preset: None; repository root as root directory.
+- Build command: `npm run build`.
+- Build output directory: `dist` (not the repository root).
+- Preserve `build.mjs` and `package.json`. The build generates release metadata, cache headers and a versioned service worker.
+- After deployment, compare `https://ummahlight.com/release.json` with the intended Git commit and confirm the branch is `main`. Test online and offline playback on mobile before declaring success.
+- If a release regresses, use the Cloudflare Pages deployment rollback to the last verified production release.
+- Never put API keys in GitHub or static assets. The legacy Netlify function is not automatically deployed by Pages.
 
 ## Before making public
 - WPF TV currently links to a YouTube search, rather than displaying an unverified embedded video. Replace that link with the verified official channel URL and optionally add a verified video/playlist iframe.
