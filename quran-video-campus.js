@@ -13,9 +13,10 @@ const levels=[
  {id:'islam',title:'6. Islamic studies',description:'Explore Qur’anic reflections, the life of the Prophet ﷺ and the earliest Muslims.'}
 ];
 const courses=[
- {id:'complete-qaida',level:'foundation',title:'Complete Qaida · 17 lessons',teacher:'Rasool Academy',info:'One continuous recording · over 4h 40m',desc:'Start with the alphabet and work through all 17 chapters to Qur’an reading. English-supported, with Arabic pronunciation.',video:'3uonJK7HikM',chapters:chapters([0,181,870,1106,1645,2308,3192,3510,4907,6973,7558,11598,12664,14604,15530,16108,16810])},
+ {id:'complete-qaida',level:'foundation',title:'Complete Qaida · 17 lessons',teacher:'Rasool Academy',info:'One continuous recording · 5h 25m',desc:'Start with the alphabet and work through all 17 chapters to Qur’an reading. English-supported, with Arabic pronunciation.',video:'3uonJK7HikM',chapters:chapters([0,181,870,1106,1645,2308,3192,3510,4907,6973,7558,11598,12664,14604,15530,16108,16810])},
  {id:'alphabet',level:'foundation',title:'Arabic letters: Alif to Yā',teacher:'Arabic 101',info:'4 recordings · continuous playlist',desc:'Learn the complete alphabet in order, with pronunciation and the way letters join.',queue:['c-7SVieC_04','1AT7IMLcA58','8pfQg26vfaA','LTwCmA6AjdI']},
  {id:'qaida-arabic',level:'foundation',title:'Complete Qaida · Arabic revision',teacher:'Rasool Academy',info:'17 lessons · 5h 22m',desc:'The complete Arabic teaching recording, from individual letters to recitation. Ideal for revision alongside the first course.',video:'xuLBce8GZQs',chapters:chapters([0,380,1037,1249,1755,2388,3243,3543,4911,6955,7509,11533,12583,14502,15409,15954,16630])},
+ {id:'ten-short-surahs',level:'reading',title:'Read 10 short surahs, word by word',teacher:'Rasool Academy',info:'One continuous recording · 46 min',desc:'Build reading confidence with ten short surahs, following the teacher word by word with Tajweed.',video:'iFnrgPiulbY'},
  {id:'reading-practice',level:'reading',title:'Qur’an reading along with the teacher',teacher:'Rasool Academy',info:'Continuous playlist',desc:'Listen and follow along with the teacher’s recorded Qur’an reading practice.',playlist:'PLN153pF22YWZVEztQkrrEL2HIlBwVqnOG'},
  {id:'reading-final',level:'reading',title:'Qaida to complete Qur’an verses',teacher:'Rasool Academy',info:'Continuous recording · final chapters',desc:'Practise connected Qur’anic words, doubled letters and full recitation in the final lessons.',video:'3uonJK7HikM',start:14604,chapters:chapters([0,181,870,1106,1645,2308,3192,3510,4907,6973,7558,11598,12664,14604,15530,16108,16810]).slice(13)},
  {id:'tajweed-beginner',level:'tajweed',title:'Tajweed for absolute beginners',teacher:'Arabic 101',info:'Full course playlist',desc:'Learn the first recitation rules with a real instructor before moving to intermediate practice.',playlist:'PL6TlMIZ5ylgqM4Uuu7iAhIeuSdF0v9yxo'},
@@ -23,12 +24,15 @@ const courses=[
  {id:'sun-moon',level:'tajweed',title:'Sun and moon letters',teacher:'Islamic Lessons Made Easy',info:'Focused lesson',desc:'Hear how the Arabic definite article changes in pronunciation with solar and lunar letters.',video:'uae_6YcB31I'},
  {id:'makharij',level:'advanced',title:'Makharij & Ṣifāt masterclass',teacher:'Arabic 101',info:'Full course playlist',desc:'Study where Arabic sounds originate and the qualities that distinguish each letter.',playlist:'PL6TlMIZ5ylgpmlnN3EpkOec0tJ8OJZ5re'},
  {id:'tajweed-advanced',level:'advanced',title:'Advanced Tajweed',teacher:'Arabic 101',info:'Full course playlist',desc:'Strengthen advanced recitation knowledge after mastering the foundation and intermediate courses.',playlist:'PL6TlMIZ5ylgojGi2tiWQnXa2ELsBP36C1'},
+ {id:'ten-surahs-hifz',level:'understanding',title:'Memorise 10 short surahs',teacher:'Rasool Academy',info:'One continuous recording · 1h 59m',desc:'Listen to and repeat each word three times, then revise the short surahs with the instructor.',video:'f0S3HBBoQTc'},
  {id:'memorisation',level:'understanding',title:'Listen and repeat for memorisation',teacher:'Rasool Academy',info:'Three-repeat memorisation playlist',desc:'Follow the recorded reciter and repeat the verses aloud as part of your daily Hifz revision.',playlist:'PLN153pF22YWa8mb4tFT0m0b2EKbWLB6mM'},
  {id:'quranic-arabic',level:'understanding',title:'Understand Qur’anic Arabic · Stage 1',teacher:'Arabic 101',info:'Vocabulary & language course playlist',desc:'Build familiarity with frequently occurring Qur’anic words and essential Arabic patterns.',playlist:'PL6TlMIZ5ylgrYBl5c2LGoc1iwTPyYMMYH'},
+ {id:'salah-reading',level:'islam',title:'17 essential surahs, du’as & tasbih for Salah',teacher:'Rasool Academy',info:'One continuous recording · 44 min',desc:'Learn the Arabic pronunciation of short surahs, supplications and remembrance used in daily prayer.',video:'Pxh2mmd-Lls'},
  {id:'quran-reflections',level:'islam',title:'Qur’an 30 for 30 · Season 5',teacher:'Yaqeen Institute',info:'Ramadan reflection series',desc:'Explore reflections on the Qur’an, one juzʾ at a time, with guest scholars.',playlist:'PLQ02IYL5pmhE_nz0wDXUMAqKh9GxGXHXo'},
  {id:'seerah',level:'islam',title:'Seerah of Prophet Muhammad ﷺ',teacher:'Shaykh Yasir Qadhi',info:'Lecture series playlist',desc:'Study the Prophet’s life and its historical context, from early Makkah onward.',playlist:'PLAEA99D24CA2F9A8F'},
  {id:'firsts',level:'islam',title:'The Firsts · Forerunners of Islam',teacher:'Dr. Omar Suleiman · Yaqeen Institute',info:'Lecture series playlist',desc:'Learn about the earliest Muslims and examples of faith, character and sacrifice.',playlist:'PLQ02IYL5pmhHFl7j6wPcFTZmlQvRhsejp'}
 ];
+const recommended={'alphabet':'complete-qaida','complete-qaida':'ten-short-surahs','qaida-arabic':'ten-short-surahs','reading-final':'tajweed-beginner','ten-short-surahs':'reading-practice','sun-moon':'tajweed-30day','tajweed-30day':'makharij','tajweed-advanced':'ten-surahs-hifz','quranic-arabic':'salah-reading'};
 const byId=id=>courses.find(c=>c.id===id), make=(tag,t,cl)=>{const e=document.createElement(tag);if(t!==undefined)e.textContent=t;if(cl)e.className=cl;return e};
 const button=(label,fn,cl='qc-secondary')=>{const b=make('button',label,cl);b.type='button';b.addEventListener('click',fn);return b};
 const KEY='ummahlight-video-campus-v1';
@@ -143,7 +147,7 @@ function openCourse(c,resume=false,chapterTime=null){
  frame=f;$('qcVideo').replaceChildren(f);
  note(c.playlist||c.queue?'Continuous playlist. If needed, press Play inside the video.':'One continuous video. Choose a chapter to jump ahead without ending the course.');
  const actions=$('qcPlayerActions');actions.replaceChildren(button('Restart course',()=>openCourse(c)));
- const next=courses[courses.indexOf(c)+1];if(next)actions.append(button('Next course →',()=>openCourse(next),'qc-primary'));
+ const next=byId(recommended[c.id])||courses[courses.indexOf(c)+1];if(next)actions.append(button('Next course →',()=>openCourse(next),'qc-primary'));
  attachAPI(f,c,epoch,resume,{time:start,index:Math.max(0,Number(p.index)||0)});go($('qcPlayer'));
 }
 $('qcChapter').addEventListener('change',()=>{if(current){const c=current,t=Number($('qcChapter').value);if(player&&ready){try{player.seekTo(t,true);saved.progress[c.id]={time:t,index:0};persist();return}catch{}}openCourse(c,false,t)}});

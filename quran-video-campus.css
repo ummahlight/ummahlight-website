@@ -32,3 +32,6 @@
 #quran .qc-primary:focus-visible,#quran .qc-secondary:focus-visible,#quran .qc-level:focus-visible,#quran .qc-tab:focus-visible{outline:3px solid #b68c2b;outline-offset:2px}
 #qcHome .symbol{font-size:21px}
 @media(max-width:600px){#quran .qc-levels{grid-template-columns:repeat(2,minmax(0,1fr))}#quran .qc-cards{grid-template-columns:minmax(0,1fr)}#quran .qc-card{padding:14px}#quran .qc-resume{flex-wrap:wrap}#quran .qc-resume button{width:100%}#quran .qc-player-top{flex-wrap:wrap}#quran .qc-player{padding:10px}}
+
+/* Keep global reference links on other pages, but not inside the video campus. */
+body:has(#quran.active #quranAcademy:not([hidden])) [aria-label="Trusted learning resources"]{display:none!important}
