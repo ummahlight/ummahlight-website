@@ -288,10 +288,11 @@ body{background:#f7f6f0;color:#173932}
 .footer .contactLinks a:first-child{background:#08764b;color:white;border:1px solid #6cd6a3}
 .footer .contactLinks a:hover{box-shadow:0 0 0 2px #ffda8e}
 @media(max-width:520px){.footer .contactLinks a{width:100%}}
-</style><meta name="color-scheme" content="only dark"><meta name="ummahlight-theme" content="courtyard-night-20261219"><style id="owner-night-theme">
-/* Permanent UmmahLight courtyard night theme — owner-approved mobile palette.
-   The same colors are used on every device, independent of its system theme. */
-:root {
+</style><meta name="color-scheme" content="only light"><meta name="ummahlight-theme" content="courtyard-home-night-inner-light-20261219"><style id="owner-night-theme">
+/* Owner-approved homepage night palette. The original light theme remains intact
+   for every other .view, including the Qur'an reader, Arabic and Tajweed. */
+:root{color-scheme:only light}
+:root:where(:has(#home.active)){
  color-scheme: only dark;
  --ul-background:#151410; --ul-header:#001812; --ul-footer:#00120e;
  --ul-panel:#20201b; --ul-tile:#4b4945; --ul-card:#241d0f;
@@ -301,103 +302,103 @@ body{background:#f7f6f0;color:#173932}
  --cream:var(--ul-background); --ink:var(--ul-text); --muted:var(--ul-muted);
  --line:var(--ul-border); --gold:var(--ul-gold);
 }
-html,body{background:var(--ul-background);color:var(--ul-text)}
-body{accent-color:var(--ul-gold)}
-.topline,.masthead,.ummah-world-times,.ummah-news{background:var(--ul-header);border-color:#344339}
-.masthead{box-shadow:0 3px 16px #0005}
-.logo strong{color:var(--ul-brass)}
-.logo small,.footer .logo small{color:var(--ul-muted)}
-.logo-mark{background:#322206;color:#79bcb4;border-color:#946e24;box-shadow:0 0 0 3px #65512666}
-.world-times-label,.ummah-news>strong{color:var(--ul-gold)}
-.welcomeTrack strong,#welcomeMotion{color:#f3d99b}
-.nav,.nav.open{background:var(--ul-header)}
-.nav button,.menu,.ummah-news button{color:var(--ul-text);border-color:#415c50}
-.nav button.active,.nav button:hover,.ummah-news-track a:hover{color:var(--ul-gold)}
-.ummah-tools{background:#221d11;color:var(--ul-mint);border-color:#61512c}
-.ummah-tools #ummahName,.ummah-tools strong,.ummah-tools>div [lang=ar]{color:var(--ul-mint)!important}
-.ummah-tools small,.dailyAyah span{color:var(--ul-gold)}
-.ummah-tools button{background:var(--ul-teal);color:white}
-.ummah-tools a.ul-live{background:var(--ul-brown)!important;color:var(--ul-mint)!important}
-.ummah-tools .dailyAyah{background:#201e1a;border-color:#706037;color:var(--ul-mint);box-shadow:none}
-.dailyAyah button{background:transparent;color:var(--ul-mint)}
-#home .hero{background:radial-gradient(ellipse at 84% 21%,#06372d 0%,transparent 58%),linear-gradient(115deg,#021618,#001d17 72%,#001915);border-bottom-color:#88702f}
-#home .hero:before,.showcase:before{opacity:.10}
-#home .hero h1,#home .showcase h2{color:#f7faf8}
-#home .hero h1 em,#home .hero .eyebrow{color:#f1d28f}
-#home .hero p{color:var(--ul-text)}
-#home .hero-actions button:nth-child(-n+3){background:#06252180;border-color:#3b5143;color:#f2f9f6}
-#home .hero-actions button:last-child{background:#0b342b;border:1px solid #4d6147;color:#f2f9f6}
-.view .btn.gold,.ummah-support-link{background:linear-gradient(110deg,#3b2004,#431b02);color:var(--ul-mint);border:1px solid #76552a}
-.ummah-support-link{background:var(--ul-brown);box-shadow:0 4px 16px #0004}
-.view .btn.dark,.btn.dark{background:var(--ul-teal);color:#f1fbf7}
-.btn.outline{background:#092820;color:var(--ul-text);border-color:#627266}
-#home #quranWordCard{background:linear-gradient(130deg,#201e1a,#241d0f);border-color:#80734e;box-shadow:0 12px 28px #0004,inset 0 0 0 4px #676354,inset 0 0 0 5px #b7934947;color:var(--ul-text)}
-#quranWordCard .verseHeading span,#quranWordRef{color:var(--ul-gold)}
-#quranWordCard select{background:var(--ul-tile);color:var(--ul-mint);border-color:#67675f}
-#quranWordArabic{color:var(--ul-mint)}
-#quranWordMeaning{color:#d5e6de}
-.verseBody{scrollbar-color:#806b43 transparent}
-.verseFooter{border-color:#665735}
-#home #quranWordCard button{background:transparent;color:var(--ul-mint);border-color:#625a46}
-#home #quranWordCard #verseOpen{background:var(--ul-teal);color:#f5fcf9;border-color:#285c4d}
-#quranWordCard .verseCredit{color:#cfbea0}
-#home .prayer-card{background:linear-gradient(150deg,#00241e,#001918);border-color:#53756b;box-shadow:inset 0 0 0 6px #235950,inset 0 0 0 7px #5b8070,0 16px 38px #0004}
-#home .prayer-card h2,#heroPrayers strong{color:#f0d398}
-#heroLocation,#heroPrayerStatus{color:#c8e2d9}
-#heroPrayers .prayer-row{color:#eff9f5;border-color:#1f4037}
-#heroPrayers .prayer-row.current{background:#41341c;color:#ffdea0}
-#home .features{background:var(--ul-background)}
-#home .feature{background:var(--ul-tile);border-color:#56534d;color:var(--ul-mint);box-shadow:none}
-#home .feature .symbol{background:#12251e;color:#83c8bd}
-#home .feature:nth-child(3n) .symbol,#home .feature:nth-child(11) .symbol,#home .feature:last-child .symbol{background:#2c2108;color:#d0aa60}
-#home .feature small{color:#d3d9d4}
-#home .feature:hover{border-color:#c7a762;box-shadow:0 5px 13px #0005}
-#home .showcase{background:linear-gradient(120deg,#000f0c,#001c14)}
-#home .donation,.donation{background:linear-gradient(145deg,#22201b,#241d11);border-color:#716035;color:var(--ul-text)}
-.donation h2{color:#d5e5df}
-.donation .eyebrow,.eyebrow[style]{color:var(--ul-gold)!important}
-.donation li:before{color:#74d6ac}
-.footer{background:var(--ul-footer);color:#eef9f4}
-.footer small{color:#a5bab0}
-.footer .contactLinks{border-color:#294038}
-.footer .contactLinks a{background:#231f19;color:var(--ul-mint)}
-.footer .contactLinks a:first-child{background:#003908;border-color:#3e8154;color:#f5fff6}
-aside[aria-label="Trusted learning resources"]{background:#1a1f1b!important;color:var(--ul-text)!important;border-color:#435a4e!important}
-aside[aria-label="Trusted learning resources"] h2{color:var(--ul-mint)!important}
-aside[aria-label="Trusted learning resources"] a{color:#a2e3d3!important}
-/* Reading pages, forms, study tools, and dynamic quiz cards keep the same night palette. */
-.view .section-title,.view .info-card h3,.view .section-header h2,.ul-directory h2,.ul-directory-grid h3{color:var(--ul-mint)}
-.view .section-sub,.view .status,.view .reading-notes,.info-card p,.ul-directory p,.view .empty{color:var(--ul-muted)}
-.view :is(.panel,.info-card),.ul-directory-grid article,.qa-entry,.academy-lesson,.seerah-guide details,#hadith .h-book{background:#20241f;border-color:var(--ul-border);color:var(--ul-text);box-shadow:none}
-.view :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),.ul-academy select,dialog :is(input,select,textarea){background:#373a34!important;color:var(--ul-mint)!important;border-color:#60695c!important}
-::placeholder{color:#b5c2b7;opacity:1}
-.view :is(.mini-button,.pill),#quran .controls .mini-button,.ul-directory-grid a{background:#21362e;color:var(--ul-mint);border-color:#506b5b}
-.view :is(.counter,.iq-score),#study summary,#healing summary,.qa-entry summary,.academy-lesson summary,.seerah-guide summary{color:var(--ul-mint)}
-.view :is(.notice,.exam-passage){background:#2f291d;color:#eddbc0;border-color:#ad8d4b}
-.view .prayer-item,#quran .q-letter-card,#quran .q-course-link,#quran .q-lesson-content,#dua .dh-list-button,#hadith .h-chapters a{background:#202d26;color:var(--ul-mint);border-color:#506458}
-#quran .q-lesson-content h3,#quran .q-lesson-content .arabic-example,#quran .q-letter-card small,#quran .q-level,#quran .q-settings summary,#hadith .h-source,#dua .dh-source,#dua .dh-trans,.qa-entry small,.academy-lesson small,.seerah-guide small{color:var(--ul-muted)}
-#quran .quran-reader,#quran #verses .ayah,#verses .ayah{background:#20251f!important;color:var(--ul-text);border-color:#495b50}
-#quran .ayah.playing-ayah,#quran #verses .playing-ayah,#verses .playing-ayah{background:#193d31!important;box-shadow:inset 5px 0 #d7b772}
-.surah-heading{background:#122e26;border-color:#56644b}
-.surah-heading h3,.arabic,#quran .ayah .arabic,#hadith .h-reader .h-arabic,#dua .dh-ar{color:var(--ul-mint)}
-.surah-heading p,.meaning,#quran .ayah .meaning,#dua .dh-meaning{color:var(--ul-text)}
-.ayah-top,.translit,.info-card small{color:var(--ul-gold)}
-#quran .ayah .translit,#hadith .h-reader .h-explain{background:#27352a;color:var(--ul-text);border-color:#9a8050}
-#quran .audio-player,#quran .q-entry{background:#152f28;border-color:#466559}
-#quran .q-entry button{color:var(--ul-mint)}
-#quran .q-entry [aria-pressed=true],#quran .q-course-link.current{background:var(--ul-teal);color:#eefbf4}
-#listenBar{background:linear-gradient(115deg,#0b2929,#034437)}
-#listenBar #playSurah{background:var(--ul-brown);color:var(--ul-mint);border:1px solid #9a7642}
-#dua .dh-list-button:hover,#hadith .h-chapters a:hover{background:#2b4635}
-#academyQuizChoices button,.iq-options button,.ul-academy .ul-answer,.exam-option{background:#283a31;color:var(--ul-text);border-color:#5a7060}
-.iq-options button.iq-correct,.ul-academy .ul-answer.correct,.exam-option.correct{background:#174b2d;color:#c7f8d7;border-color:#58ab74}
-.iq-options button.iq-wrong,.ul-academy .ul-answer.incorrect,.exam-option.incorrect{background:#582a25;color:#ffd8d4;border-color:#d58173}
-.iq-success{color:#82e7a4}.iq-error{color:#ff9f91}
-.exam-stats{color:var(--ul-mint)}
-.ul-academy .ul-next{background:var(--ul-brown);color:var(--ul-mint)}
-dialog{background:#20251f;color:var(--ul-text);border-color:#667963}
-dialog::backdrop{background:#000a}
-:focus-visible{outline-color:#e8ca87}
+html:where(:has(#home.active)),:where(html:has(#home.active)) body{background:var(--ul-background);color:var(--ul-text)}
+:where(html:has(#home.active)) body{accent-color:var(--ul-gold)}
+:where(html:has(#home.active)) .topline,:where(html:has(#home.active)) .masthead,:where(html:has(#home.active)) .ummah-world-times,:where(html:has(#home.active)) .ummah-news{background:var(--ul-header);border-color:#344339}
+:where(html:has(#home.active)) .masthead{box-shadow:0 3px 16px #0005}
+:where(html:has(#home.active)) .logo strong{color:var(--ul-brass)}
+:where(html:has(#home.active)) .logo small,:where(html:has(#home.active)) .footer .logo small{color:var(--ul-muted)}
+:where(html:has(#home.active)) .logo-mark{background:#322206;color:#79bcb4;border-color:#946e24;box-shadow:0 0 0 3px #65512666}
+:where(html:has(#home.active)) .world-times-label,:where(html:has(#home.active)) .ummah-news>strong{color:var(--ul-gold)}
+:where(html:has(#home.active)) .welcomeTrack strong,:where(html:has(#home.active)) #welcomeMotion{color:#f3d99b}
+:where(html:has(#home.active)) .nav,:where(html:has(#home.active)) .nav.open{background:var(--ul-header)}
+:where(html:has(#home.active)) .nav button,:where(html:has(#home.active)) .menu,:where(html:has(#home.active)) .ummah-news button{color:var(--ul-text);border-color:#415c50}
+:where(html:has(#home.active)) .nav button.active,:where(html:has(#home.active)) .nav button:hover,:where(html:has(#home.active)) .ummah-news-track a:hover{color:var(--ul-gold)}
+:where(html:has(#home.active)) .ummah-tools{background:#221d11;color:var(--ul-mint);border-color:#61512c}
+:where(html:has(#home.active)) .ummah-tools #ummahName,:where(html:has(#home.active)) .ummah-tools strong,:where(html:has(#home.active)) .ummah-tools>div [lang=ar]{color:var(--ul-mint)!important}
+:where(html:has(#home.active)) .ummah-tools small,:where(html:has(#home.active)) .dailyAyah span{color:var(--ul-gold)}
+:where(html:has(#home.active)) .ummah-tools button{background:var(--ul-teal);color:white}
+:where(html:has(#home.active)) .ummah-tools a.ul-live{background:var(--ul-brown)!important;color:var(--ul-mint)!important}
+:where(html:has(#home.active)) .ummah-tools .dailyAyah{background:#201e1a;border-color:#706037;color:var(--ul-mint);box-shadow:none}
+:where(html:has(#home.active)) .dailyAyah button{background:transparent;color:var(--ul-mint)}
+:where(html:has(#home.active)) #home .hero{background:radial-gradient(ellipse at 84% 21%,#06372d 0%,transparent 58%),linear-gradient(115deg,#021618,#001d17 72%,#001915);border-bottom-color:#88702f}
+:where(html:has(#home.active)) #home .hero:before,:where(html:has(#home.active)) .showcase:before{opacity:.10}
+:where(html:has(#home.active)) #home .hero h1,:where(html:has(#home.active)) #home .showcase h2{color:#f7faf8}
+:where(html:has(#home.active)) #home .hero h1 em,:where(html:has(#home.active)) #home .hero .eyebrow{color:#f1d28f}
+:where(html:has(#home.active)) #home .hero p{color:var(--ul-text)}
+:where(html:has(#home.active)) #home .hero-actions button:nth-child(-n+3){background:#06252180;border-color:#3b5143;color:#f2f9f6}
+:where(html:has(#home.active)) #home .hero-actions button:last-child{background:#0b342b;border:1px solid #4d6147;color:#f2f9f6}
+:where(html:has(#home.active)) .view .btn.gold,:where(html:has(#home.active)) .ummah-support-link{background:linear-gradient(110deg,#3b2004,#431b02);color:var(--ul-mint);border:1px solid #76552a}
+:where(html:has(#home.active)) .ummah-support-link{background:var(--ul-brown);box-shadow:0 4px 16px #0004}
+:where(html:has(#home.active)) .view .btn.dark,:where(html:has(#home.active)) .btn.dark{background:var(--ul-teal);color:#f1fbf7}
+:where(html:has(#home.active)) .btn.outline{background:#092820;color:var(--ul-text);border-color:#627266}
+:where(html:has(#home.active)) #home #quranWordCard{background:linear-gradient(130deg,#201e1a,#241d0f);border-color:#80734e;box-shadow:0 12px 28px #0004,inset 0 0 0 4px #676354,inset 0 0 0 5px #b7934947;color:var(--ul-text)}
+:where(html:has(#home.active)) #quranWordCard .verseHeading span,:where(html:has(#home.active)) #quranWordRef{color:var(--ul-gold)}
+:where(html:has(#home.active)) #quranWordCard select{background:var(--ul-tile);color:var(--ul-mint);border-color:#67675f}
+:where(html:has(#home.active)) #quranWordArabic{color:var(--ul-mint)}
+:where(html:has(#home.active)) #quranWordMeaning{color:#d5e6de}
+:where(html:has(#home.active)) .verseBody{scrollbar-color:#806b43 transparent}
+:where(html:has(#home.active)) .verseFooter{border-color:#665735}
+:where(html:has(#home.active)) #home #quranWordCard button{background:transparent;color:var(--ul-mint);border-color:#625a46}
+:where(html:has(#home.active)) #home #quranWordCard #verseOpen{background:var(--ul-teal);color:#f5fcf9;border-color:#285c4d}
+:where(html:has(#home.active)) #quranWordCard .verseCredit{color:#cfbea0}
+:where(html:has(#home.active)) #home .prayer-card{background:linear-gradient(150deg,#00241e,#001918);border-color:#53756b;box-shadow:inset 0 0 0 6px #235950,inset 0 0 0 7px #5b8070,0 16px 38px #0004}
+:where(html:has(#home.active)) #home .prayer-card h2,:where(html:has(#home.active)) #heroPrayers strong{color:#f0d398}
+:where(html:has(#home.active)) #heroLocation,:where(html:has(#home.active)) #heroPrayerStatus{color:#c8e2d9}
+:where(html:has(#home.active)) #heroPrayers .prayer-row{color:#eff9f5;border-color:#1f4037}
+:where(html:has(#home.active)) #heroPrayers .prayer-row.current{background:#41341c;color:#ffdea0}
+:where(html:has(#home.active)) #home .features{background:var(--ul-background)}
+:where(html:has(#home.active)) #home .feature{background:var(--ul-tile);border-color:#56534d;color:var(--ul-mint);box-shadow:none}
+:where(html:has(#home.active)) #home .feature .symbol{background:#12251e;color:#83c8bd}
+:where(html:has(#home.active)) #home .feature:nth-child(3n) .symbol,:where(html:has(#home.active)) #home .feature:nth-child(11) .symbol,:where(html:has(#home.active)) #home .feature:last-child .symbol{background:#2c2108;color:#d0aa60}
+:where(html:has(#home.active)) #home .feature small{color:#d3d9d4}
+:where(html:has(#home.active)) #home .feature:hover{border-color:#c7a762;box-shadow:0 5px 13px #0005}
+:where(html:has(#home.active)) #home .showcase{background:linear-gradient(120deg,#000f0c,#001c14)}
+:where(html:has(#home.active)) #home .donation,:where(html:has(#home.active)) .donation{background:linear-gradient(145deg,#22201b,#241d11);border-color:#716035;color:var(--ul-text)}
+:where(html:has(#home.active)) .donation h2{color:#d5e5df}
+:where(html:has(#home.active)) .donation .eyebrow,:where(html:has(#home.active)) .eyebrow[style]{color:var(--ul-gold)!important}
+:where(html:has(#home.active)) .donation li:before{color:#74d6ac}
+:where(html:has(#home.active)) .footer{background:var(--ul-footer);color:#eef9f4}
+:where(html:has(#home.active)) .footer small{color:#a5bab0}
+:where(html:has(#home.active)) .footer .contactLinks{border-color:#294038}
+:where(html:has(#home.active)) .footer .contactLinks a{background:#231f19;color:var(--ul-mint)}
+:where(html:has(#home.active)) .footer .contactLinks a:first-child{background:#003908;border-color:#3e8154;color:#f5fff6}
+:where(html:has(#home.active)) aside[aria-label="Trusted learning resources"]{background:#1a1f1b!important;color:var(--ul-text)!important;border-color:#435a4e!important}
+:where(html:has(#home.active)) aside[aria-label="Trusted learning resources"] h2{color:var(--ul-mint)!important}
+:where(html:has(#home.active)) aside[aria-label="Trusted learning resources"] a{color:#a2e3d3!important}
+:where(html:has(#home.active)) .view .section-title,:where(html:has(#home.active)) .view .info-card h3,:where(html:has(#home.active)) .view .section-header h2,:where(html:has(#home.active)) .ul-directory h2,:where(html:has(#home.active)) .ul-directory-grid h3{color:var(--ul-mint)}
+:where(html:has(#home.active)) .view .section-sub,:where(html:has(#home.active)) .view .status,:where(html:has(#home.active)) .view .reading-notes,:where(html:has(#home.active)) .info-card p,:where(html:has(#home.active)) .ul-directory p,:where(html:has(#home.active)) .view .empty{color:var(--ul-muted)}
+:where(html:has(#home.active)) .view :is(.panel,.info-card),:where(html:has(#home.active)) .ul-directory-grid article,:where(html:has(#home.active)) .qa-entry,:where(html:has(#home.active)) .academy-lesson,:where(html:has(#home.active)) .seerah-guide details,:where(html:has(#home.active)) #hadith .h-book{background:#20241f;border-color:var(--ul-border);color:var(--ul-text);box-shadow:none}
+:where(html:has(#home.active)) .view :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea),:where(html:has(#home.active)) .ul-academy select,:where(html:has(#home.active)) dialog :is(input,select,textarea){background:#373a34!important;color:var(--ul-mint)!important;border-color:#60695c!important}
+:where(html:has(#home.active)) ::placeholder{color:#b5c2b7;opacity:1}
+:where(html:has(#home.active)) .view :is(.mini-button,.pill),:where(html:has(#home.active)) #quran .controls .mini-button,:where(html:has(#home.active)) .ul-directory-grid a{background:#21362e;color:var(--ul-mint);border-color:#506b5b}
+:where(html:has(#home.active)) .view :is(.counter,.iq-score),:where(html:has(#home.active)) #study summary,:where(html:has(#home.active)) #healing summary,:where(html:has(#home.active)) .qa-entry summary,:where(html:has(#home.active)) .academy-lesson summary,:where(html:has(#home.active)) .seerah-guide summary{color:var(--ul-mint)}
+:where(html:has(#home.active)) .view :is(.notice,.exam-passage){background:#2f291d;color:#eddbc0;border-color:#ad8d4b}
+:where(html:has(#home.active)) .view .prayer-item,:where(html:has(#home.active)) #quran .q-letter-card,:where(html:has(#home.active)) #quran .q-course-link,:where(html:has(#home.active)) #quran .q-lesson-content,:where(html:has(#home.active)) #dua .dh-list-button,:where(html:has(#home.active)) #hadith .h-chapters a{background:#202d26;color:var(--ul-mint);border-color:#506458}
+:where(html:has(#home.active)) #quran .q-lesson-content h3,:where(html:has(#home.active)) #quran .q-lesson-content .arabic-example,:where(html:has(#home.active)) #quran .q-letter-card small,:where(html:has(#home.active)) #quran .q-level,:where(html:has(#home.active)) #quran .q-settings summary,:where(html:has(#home.active)) #hadith .h-source,:where(html:has(#home.active)) #dua .dh-source,:where(html:has(#home.active)) #dua .dh-trans,:where(html:has(#home.active)) .qa-entry small,:where(html:has(#home.active)) .academy-lesson small,:where(html:has(#home.active)) .seerah-guide small{color:var(--ul-muted)}
+:where(html:has(#home.active)) #quran .quran-reader,:where(html:has(#home.active)) #quran #verses .ayah,:where(html:has(#home.active)) #verses .ayah{background:#20251f!important;color:var(--ul-text);border-color:#495b50}
+:where(html:has(#home.active)) #quran .ayah.playing-ayah,:where(html:has(#home.active)) #quran #verses .playing-ayah,:where(html:has(#home.active)) #verses .playing-ayah{background:#193d31!important;box-shadow:inset 5px 0 #d7b772}
+:where(html:has(#home.active)) .surah-heading{background:#122e26;border-color:#56644b}
+:where(html:has(#home.active)) .surah-heading h3,:where(html:has(#home.active)) .arabic,:where(html:has(#home.active)) #quran .ayah .arabic,:where(html:has(#home.active)) #hadith .h-reader .h-arabic,:where(html:has(#home.active)) #dua .dh-ar{color:var(--ul-mint)}
+:where(html:has(#home.active)) .surah-heading p,:where(html:has(#home.active)) .meaning,:where(html:has(#home.active)) #quran .ayah .meaning,:where(html:has(#home.active)) #dua .dh-meaning{color:var(--ul-text)}
+:where(html:has(#home.active)) .ayah-top,:where(html:has(#home.active)) .translit,:where(html:has(#home.active)) .info-card small{color:var(--ul-gold)}
+:where(html:has(#home.active)) #quran .ayah .translit,:where(html:has(#home.active)) #hadith .h-reader .h-explain{background:#27352a;color:var(--ul-text);border-color:#9a8050}
+:where(html:has(#home.active)) #quran .audio-player,:where(html:has(#home.active)) #quran .q-entry{background:#152f28;border-color:#466559}
+:where(html:has(#home.active)) #quran .q-entry button{color:var(--ul-mint)}
+:where(html:has(#home.active)) #quran .q-entry [aria-pressed=true],:where(html:has(#home.active)) #quran .q-course-link.current{background:var(--ul-teal);color:#eefbf4}
+:where(html:has(#home.active)) #listenBar{background:linear-gradient(115deg,#0b2929,#034437)}
+:where(html:has(#home.active)) #listenBar #playSurah{background:var(--ul-brown);color:var(--ul-mint);border:1px solid #9a7642}
+:where(html:has(#home.active)) #dua .dh-list-button:hover,:where(html:has(#home.active)) #hadith .h-chapters a:hover{background:#2b4635}
+:where(html:has(#home.active)) #academyQuizChoices button,:where(html:has(#home.active)) .iq-options button,:where(html:has(#home.active)) .ul-academy .ul-answer,:where(html:has(#home.active)) .exam-option{background:#283a31;color:var(--ul-text);border-color:#5a7060}
+:where(html:has(#home.active)) .iq-options button.iq-correct,:where(html:has(#home.active)) .ul-academy .ul-answer.correct,:where(html:has(#home.active)) .exam-option.correct{background:#174b2d;color:#c7f8d7;border-color:#58ab74}
+:where(html:has(#home.active)) .iq-options button.iq-wrong,:where(html:has(#home.active)) .ul-academy .ul-answer.incorrect,:where(html:has(#home.active)) .exam-option.incorrect{background:#582a25;color:#ffd8d4;border-color:#d58173}
+:where(html:has(#home.active)) .iq-success{color:#82e7a4}
+:where(html:has(#home.active)) .iq-error{color:#ff9f91}
+:where(html:has(#home.active)) .exam-stats{color:var(--ul-mint)}
+:where(html:has(#home.active)) .ul-academy .ul-next{background:var(--ul-brown);color:var(--ul-mint)}
+:where(html:has(#home.active)) dialog{background:#20251f;color:var(--ul-text);border-color:#667963}
+:where(html:has(#home.active)) dialog::backdrop{background:#000a}
+:where(html:has(#home.active)) :focus-visible{outline-color:#e8ca87}
 </style></head><body>
 <div class="topline"><div class="wrap"><span id="today">Welcome to UmmahLight</span><span>“And cooperate in righteousness and piety.” — Qur’an 5:2</span><div class="welcomeWindow"><div class="welcomeTrack"><strong>Welcome to the official website of Worldwide Islamic Prayer Family Foundation</strong><strong aria-hidden="true">Welcome to the official website of Worldwide Islamic Prayer Family Foundation</strong></div></div><button type="button" id="welcomeMotion" aria-label="Pause welcome message">Ⅱ</button></div></div>
 <header class="masthead"><div class="wrap"><a href="#home" class="logo"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40" width="32" height="32" fill="currentColor"><path d="M23 4a16 16 0 1 0 13 23A15 15 0 0 1 23 4Z"/><path d="m28 7 1.8 5.2 5.2 1.8-5.2 1.8L28 21l-1.8-5.2L21 14l5.2-1.8Z"/></svg></span><span><strong>UmmahLight</strong><small>WORLDWIDE ISLAMIC PRAYER FAMILY FOUNDATION</small></span></a><button class="menu" id="menu" aria-label="Open navigation" aria-expanded="false">☰</button><nav class="nav" id="nav" aria-label="Main navigation"><button data-page="home" class="active">⌂ Home</button><button data-page="quran">Qur’an</button><button data-page="hadith">Hadith</button><button data-page="learn">Learn Islam</button><button data-page="dua">Du’a & Dhikr</button><button data-page="prayer">Prayer Times</button><button data-page="history">Seerah & History</button><button data-page="qa">Islamic Q&A</button><button data-page="wpf">WPF</button></nav></div></header>
