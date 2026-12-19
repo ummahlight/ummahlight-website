@@ -109,7 +109,7 @@ function attachAPI(f,c,run,resume,requested){
     onReady:e=>{
      if(run!==epoch)return;ready=true;const p=e.target;
      if(resume&&c.playlist&&requested.index>0)try{p.loadPlaylist({listType:'playlist',list:c.playlist,index:requested.index,startSeconds:requested.time||0})}catch{}
-     else if(resume&&c.queue&&requested.index>0)try{p.loadPlaylist(c.queue,requested.index,requested.time||0)}catch{}
+     else if(c.queue)try{p.loadPlaylist(c.queue,resume?requested.index:0,requested.time||0)}catch{}
      timer=setInterval(bookmark,6000);
     },
     onStateChange:e=>{
@@ -141,7 +141,7 @@ function openCourse(c,resume=false,chapterTime=null){
  const params=new URLSearchParams({autoplay:'1',playsinline:'1',rel:'0',enablejsapi:'1',origin:location.origin});
  let video=c.video||c.queue?.[0]||'videoseries';
  if(c.playlist){params.set('listType','playlist');params.set('list',c.playlist)}
- if(c.queue)params.set('playlist',c.queue.slice(1).join(','));
+ if(c.queue)params.set('playlist',c.queue.join(','));
  if(start&&(!c.playlist&&!c.queue||!p.index))params.set('start',String(start));
  const f=make('iframe');f.title=c.title+' — '+c.teacher;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.src='https://www.youtube-nocookie.com/embed/'+video+'?'+params;
  frame=f;$('qcVideo').replaceChildren(f);
