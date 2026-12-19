@@ -33,3 +33,45 @@
 #quran .q-letter-card.qt-current b,#quran .q-letter-card.qt-current small{color:#073e2e!important}
 @media(min-width:720px){#quran .qt-controls{grid-template-columns:44px minmax(0,1fr) 44px auto}#quran #qtRepeat{grid-column:auto}#quran .qt-jump select{flex:1 1 230px}}
 @media(max-width:500px){#quran .q-course-layout{display:flex!important;flex-direction:column}#quran .q-course-main{order:-1;min-width:0;width:100%}#quran .q-course-nav{max-height:220px;overflow:auto}#quran .qt-example{padding:13px 10px}#quran .qt-heading{align-items:center}#quran .qt-badge{font-size:10px}}
+/* Human-recorded learning studio and original beginner exercises */
+#quran .qt [hidden],#quran .qt-shortcuts [hidden]{display:none!important}
+#quran .qt-teacher{border:1px solid #c9d9c9;padding:14px;border-radius:15px;background:#f3f8f2;margin-bottom:18px}
+#quran .qt-teacher-top strong,#quran .qt-teacher-top small{display:block;color:#173e34}
+#quran .qt-teacher-top small{font-size:13px;color:#526454;margin:3px 0 12px}
+#quran .qt-teacher label{font-size:13px;font-weight:700;color:#204d3f}
+#quran #qtVideoSelect{width:100%;max-width:100%;margin:5px 0}
+#quran .qt-video-meta{font-size:13px;font-weight:750;color:#43624f;margin:7px 0}
+#quran .qt-video-slot{aspect-ratio:16/9;width:100%;background:#0a352c;border-radius:12px;overflow:hidden;display:grid;place-items:center}
+#quran .qt-video-placeholder{color:#e8f2e7;font-size:14px;text-align:center;padding:16px}
+#quran .qt-video-slot iframe{width:100%;height:100%;border:0;display:block}
+#quran .qt-video-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0 7px}
+#quran .qt-video-actions a{font-size:13px;color:#095b48;text-decoration:underline}
+#quran .qt-source-note{font-size:13px;line-height:1.5;color:#526454}
+#quran .qt-human-audio{background:#f7f0d9;border:1px solid #ded0a2;padding:12px;border-radius:12px;margin:12px 0 18px;color:#4d421e}
+#quran .qt-human-audio p{font-size:13px;margin:5px 0}
+#quran .qt-human-audio audio{width:100%;max-width:100%;height:42px;display:block}
+#quran .qt-human-audio small{font-size:11px;display:block;line-height:1.35;margin-top:7px}
+#quran .qt-human-audio a{color:#325a3a;text-decoration:underline}
+#quran .qt-path{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:12px 0;padding:8px 11px;border-radius:12px;background:#e9f1e4;color:#1b4a36}
+#quran .qt-study-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#quran .qt-foundation{border-top:1px solid #c9d9c9;padding-top:16px;margin-top:18px}
+#quran .qt-foundation h4{color:#124b3a;font-size:18px;margin:12px 0 6px}
+#quran .qt-foundation p{color:#2e5141;margin:6px 0;line-height:1.55}
+#quran .qt-train-head{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#quran .qt-drill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0 20px}
+#quran .qt-drill-card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 7px!important;min-height:94px!important;background:#ecf5e9;border:1px solid #c3dac2;color:#073c2f;text-align:center}
+#quran .qt-drill-card b{font-size:clamp(23px,4.8vw,32px);font-family:'Amiri','Noto Naskh Arabic',serif;line-height:1.7}
+#quran .qt-drill-card small{font-size:13px;line-height:1.3;font-weight:600;color:#294d3b}
+#quran .qt-drill-hint{font-size:11px;font-weight:500;color:#58705e;display:block}
+#quran .qt-question{border:1px solid #d4ded0;background:#fffefa;border-radius:10px;padding:10px;margin:7px 0;font-size:14px}
+#quran .qt-answer-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+#quran .qt-answer-row button{flex:1 1 auto;min-width:60px}
+#quran .qt-question-feedback{font-size:13px;min-height:1em}
+#quran .qt-answer-correct{background:#d6ecdb!important;border-color:#22774c!important;color:#0b522f!important}
+#quran .qt-answer-wrong{background:#f8e1d9!important;border-color:#a44b35!important;color:#7c2d1e!important}
+#quran .qt-start{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#quran .qt-start .qt-play{flex:1 0 100%;font-size:16px}
+#quran .qt-letter-picker{display:flex;flex-direction:column;gap:4px;margin:10px 0}
+#quran .qt-letter-picker select{background:#fff;color:#173e34;border:1px solid #b8c9b8;border-radius:9px;padding:8px;font-size:14px;min-height:40px;max-width:100%;width:100%}
+#quran .qt-info li{margin:7px 0}
+@media(max-width:500px){#quran .qt-drill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#quran .qt-video-actions button{flex:1 1 auto}}

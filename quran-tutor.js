@@ -1,132 +1,122 @@
 (function(){
- 'use strict';
- const root=document.getElementById('qTutor'),shortcut=document.getElementById('qTutorShortcuts'),course=window.ummahTutorCourse,data=window.ummahTutorData;
- if(!root||!course||!Array.isArray(data)||data.length!==course.lessons.length)return;
- const el=id=>document.getElementById(id);
- root.innerHTML=`
- <div class="qt-heading"><div><p class="qt-kicker">UMMAHLIGHT VOICE TEACHER</p><h3>Listen, follow, practise</h3></div><span class="qt-badge">Free lessons</span></div>
- <div class="qt-progress"><strong id="qtStepLabel">Step 1</strong><span id="qtStepCounter"></span></div><progress id="qtProgress" value="1" max="1" aria-label="Narrated lesson progress"></progress>
- <div class="qt-example" id="qtExample"><div id="qtArabic" class="qt-arabic" lang="ar" dir="rtl" hidden></div><p id="qtExplanation"></p></div>
- <div class="qt-controls"><button type="button" class="qt-secondary" id="qtPrev" aria-label="Previous spoken step">‹</button><button type="button" class="qt-play" id="qtPlay">▶ Play lesson</button><button type="button" class="qt-secondary" id="qtNext" aria-label="Next spoken step">›</button><button type="button" class="qt-secondary" id="qtRepeat">↻ Replay step</button></div>
- <div class="qt-settings"><label><input type="checkbox" id="qtAuto" checked> Continue step by step</label><label>Speed <select id="qtSpeed" aria-label="Teacher playback speed"><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.15">Faster</option></select></label></div>
- <div id="qtDeviceRow" class="qt-practice" hidden><button type="button" id="qtDevice" class="qt-secondary">▶ Arabic practice voice</button><span>Device pronunciation preview</span></div>
- <div id="qtReciteRow" class="qt-practice" hidden><button type="button" id="qtRecite" class="qt-secondary">▶ Hear authentic ayah</button><span id="qtReciteRef"></span></div>
- <div id="qtSurahRow" class="qt-practice" hidden><label for="qtAyah">Practise any ayah</label><select id="qtAyah" aria-label="Choose ayah"></select><button type="button" id="qtSurahPlay" class="qt-secondary">▶ Listen &amp; repeat</button></div>
- <p id="qtStatus" class="qt-status" role="status">Press Play to hear your teacher. Tap any Arabic example below to jump to it.</p>
- <details class="qt-info"><summary>How to learn with audio</summary><p>Listen to the spoken English explanation, follow the highlighted Arabic, then say the example aloud. The English teacher voice is computer-generated. Qur’an ayah playback uses a recording by Mishary Rashid Alafasy, not synthetic recitation. A knowledge check measures understanding, not pronunciation.</p><p>Arabic and Tajweed pronunciation still benefits from feedback from a qualified teacher. Audio recitation is provided using <a href="https://everyayah.com/" target="_blank" rel="noopener">EveryAyah</a>.</p></details>
- <audio id="qtNarration" preload="none" hidden></audio><audio id="qtAuthentic" preload="none" hidden></audio>`;
- let index=-1,step=0,playing=false,mode='recorded',generation=0,utterance=null,reciting=false,seekPending=null,voiceTimer=null,reciteRound=0;
- const narration=el('qtNarration'),reciter=el('qtAuthentic'),play=el('qtPlay'),status=el('qtStatus'),auto=el('qtAuto'),speed=el('qtSpeed');
- const get=()=>data[index],current=()=>get()?.steps[step];
- const setStatus=text=>status.textContent=text;
- const rate=()=>Number(speed.value)||1;
- const speakAvailable=()=>('speechSynthesis' in window)&&typeof window.SpeechSynthesisUtterance==='function';
- const active=()=>!el('quranAcademy').hidden&&el('quran').classList.contains('active');
- const store=()=>{try{localStorage.setItem('ummahlight-tutor-step',JSON.stringify({index,step}));}catch{}};
- function changeButtons(){play.textContent=playing?'Ⅱ Pause teacher':(step===0?'▶ Play lesson':'▶ Play from this step');el('qtPrev').disabled=step===0;el('qtNext').disabled=step===get().steps.length-1;}
- function show(n,scroll=false){
-   const lesson=get();if(!lesson)return;step=Math.max(0,Math.min(n,lesson.steps.length-1));const s=current();
-   el('qtStepLabel').textContent=s.title;el('qtStepCounter').textContent=(step+1)+' / '+lesson.steps.length;
-   el('qtProgress').max=lesson.steps.length;el('qtProgress').value=step+1;
-   const ar=el('qtArabic');ar.hidden=!s.ar;ar.textContent=s.ar||'';el('qtExplanation').textContent=s.text;
-   el('qtDeviceRow').hidden=!devicePhrase(s);el('qtReciteRow').hidden=!s.verse;el('qtReciteRef').textContent=s.verse?'Qur’an '+s.verse.join(':'):'';
-   document.querySelectorAll('#qLessonContent .q-letter-card').forEach((card,i)=>{card.classList.toggle('qt-current',i===s.card);if(i===s.card)card.setAttribute('aria-current','step');else card.removeAttribute('aria-current')});
-   if(s.quiz&&scroll)el('qQuizOptions')?.scrollIntoView({block:'nearest',behavior:'smooth'});
-   changeButtons();store();
- }
- const arabicNames={'ا':'أَلِفْ','ب':'بَاءْ','ت':'تَاءْ','ث':'ثَاءْ','ج':'جِيمْ','ح':'حَاءْ','خ':'خَاءْ','د':'دَالْ','ذ':'ذَالْ','ر':'رَاءْ','ز':'زَايْ','س':'سِينْ','ش':'شِينْ','ص':'صَادْ','ض':'ضَادْ','ط':'طَاءْ','ظ':'ظَاءْ','ع':'عَيْنْ','غ':'غَيْنْ','ف':'فَاءْ','ق':'قَافْ','ك':'كَافْ','ل':'لَامْ','م':'مِيمْ','ن':'نُونْ','ه':'هَاءْ','و':'وَاوْ','ي':'يَاءْ'};
- function devicePhrase(s){
-   if(!s?.ar||s.verse)return '';
-   if(arabicNames[s.ar])return arabicNames[s.ar];
-   // Restrict the device preview to artificial vowel drills; never synthesize a Qur’an verse.
-   if(/^(Harakat · Short Vowels|.* · vowel practice)$/.test(get().title)&&/^[ابتثجحخدذرزسشصضطظعغفقكلمنهوي][َُِ]$/u.test(s.ar))return s.ar;
-   return '';
- }
- el('qtDevice').addEventListener('click',()=>{
-   const phrase=devicePhrase(current());if(!phrase||!speakAvailable()||!claim())return;
-   pauseTeacher();stopRecite();const voice=window.speechSynthesis.getVoices().find(v=>/^ar(?:-|$)/i.test(v.lang));
-   if(!voice){setStatus('No Arabic voice is installed on this device. The spoken English spelling is still available.');return}
-   const u=new SpeechSynthesisUtterance(phrase);utterance=u;u.voice=voice;u.lang=voice.lang;u.rate=.8;
-   u.onend=()=>{utterance=null;setStatus('Arabic device preview finished. Check pronunciation with a qualified teacher.')};u.onerror=()=>{utterance=null;setStatus('Arabic device voice could not play.')};
-   setStatus('Playing an Arabic device pronunciation preview, not Qur’an recitation.');window.speechSynthesis.speak(u);
+'use strict';
+const root=document.getElementById('qTutor'),short=document.getElementById('qTutorShortcuts'),course=window.ummahTutorCourse,data=window.ummahTutorData,videos=window.ummahTeacherVideos;
+if(!root||!course||!Array.isArray(data)||data.length!==course.lessons.length||!videos)return;
+const $=id=>document.getElementById(id),make=(tag,text,cl)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cl)e.className=cl;return e};
+let index=-1,step=0,videoFrame=null,reciteToken=0,reciting=false,practiceAnswers=[],practiceQuestions=[],revealed=false;
+root.innerHTML=`
+<div class="qt-heading"><div><p class="qt-kicker">UMMAHLIGHT LEARNING STUDIO</p><h3>Study with real teachers</h3></div><span class="qt-badge">Free study</span></div>
+<div class="qt-teacher" id="qtTeacher">
+  <div class="qt-teacher-top"><div><strong>Recorded lesson</strong><small>Listen to an actual instructor, then practise below.</small></div></div>
+  <label for="qtVideoSelect">Choose a recorded lesson</label><select id="qtVideoSelect"></select>
+  <div class="qt-video-meta" id="qtVideoMeta"></div><div id="qtVideoSlot" class="qt-video-slot"><div class="qt-video-placeholder">Watch the lesson here without leaving UmmahLight.</div></div>
+  <div class="qt-video-actions"><button type="button" id="qtWatch" class="qt-play">▶ Watch teacher</button><button type="button" id="qtStopVideo" class="qt-secondary" hidden>Stop video</button><a id="qtVideoSource" target="_blank" rel="noopener noreferrer">Open original video ↗</a></div>
+  <small class="qt-source-note">Original public video, supplied by its named creator. Internet required; if embedding is restricted, use the original video link.</small>
+</div>
+<div id="qtAlphabetAudio" class="qt-human-audio" hidden><strong>Listen to the Arabic alphabet</strong><p>Recorded alphabet pronunciation. Listen to the whole sequence and repeat along; it is not synchronised with individual tiles.</p><audio id="qtAlphabetRecording" controls preload="none" src="https://upload.wikimedia.org/wikipedia/commons/8/8f/Arabic_alphabets.ogg"></audio><small><a href="https://commons.wikimedia.org/wiki/File:Arabic_alphabets.ogg" target="_blank" rel="noopener noreferrer">Arabic alphabets.ogg</a> · Atef1975, Wikimedia Commons · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Unmodified recording</small></div>
+<div id="qtPath" class="qt-path" hidden></div>
+<div class="qt-progress"><strong id="qtStepLabel"></strong><span id="qtStepCounter"></span></div><progress id="qtProgress" value="1" max="1" aria-label="Lesson study progress"></progress>
+<div class="qt-example"><div id="qtArabic" class="qt-arabic" lang="ar" dir="rtl" hidden></div><p id="qtExplanation"></p></div>
+<div class="qt-controls qt-study-controls"><button type="button" class="qt-secondary" id="qtPrev" aria-label="Previous study step">‹ Previous</button><button type="button" class="qt-play" id="qtNext" aria-label="Next study step">Next example ›</button></div>
+<div id="qtReciteRow" class="qt-practice" hidden><button type="button" id="qtRecite" class="qt-secondary">▶ Listen to ayah</button><span id="qtReciteRef"></span></div>
+<div id="qtSurahRow" class="qt-practice" hidden><label for="qtAyah">Choose ayah</label><select id="qtAyah"></select><button id="qtSurahPlay" class="qt-secondary" type="button">▶ Listen twice</button></div>
+<div id="qtQariRow" class="qt-practice" hidden><label for="qtQari">Real reciter</label><select id="qtQari"><option value="Husary_Muallim_128kbps">Mahmoud Khalil Al-Husary · teaching style</option><option value="Alafasy_128kbps">Mishary Rashid Alafasy</option></select></div>
+<p id="qtStatus" class="qt-status" role="status">Watch, read, repeat and check your knowledge.</p>
+<section id="qtFoundation" class="qt-foundation" hidden>
+  <h4>Today’s learning goal</h4><p id="qtGoal"></p><p id="qtMethod"></p>
+  <div class="qt-train-head"><h4>Read before revealing</h4><button type="button" id="qtToggleLabels" class="qt-secondary">Reveal answers</button></div>
+  <p class="qt-source-note">Tap a card to reveal its reading guide. Repeat each example aloud three times.</p><div id="qtDrills" class="qt-drill-grid"></div>
+  <h4>Quick practice test</h4><p class="qt-source-note">Check recognition and written rules. This does not automatically grade pronunciation.</p><div id="qtQuestions"></div><p id="qtPracticeScore" role="status"></p><button class="qt-secondary" type="button" id="qtResetTest">Try the practice test again</button>
+</section>
+<details class="qt-info"><summary>More free learning resources</summary><ul><li><a href="https://academy.arabic101.org/courses/how-to-read-arabic-basics/" target="_blank" rel="noopener noreferrer">Arabic 101 · Arabic literacy course</a></li><li><a href="https://rasoolacademy.com/" target="_blank" rel="noopener noreferrer">Rasool Academy · free recorded Qaida lessons</a></li><li><a href="https://www.open.edu/openlearn/education-development/introduction-arabic" target="_blank" rel="noopener noreferrer">Open University · Introduction to Arabic</a></li><li><a href="https://everyayah.com/" target="_blank" rel="noopener noreferrer">EveryAyah · authentic audio recitations</a></li></ul><p>Independent resources belong to their respective creators. Original UmmahLight exercises are separate. For accurate Tajweed, match what a qualified teacher demonstrates and seek feedback on your own pronunciation.</p></details>
+<audio id="qtAuthentic" preload="none" hidden></audio>`;
+const reciter=$('qtAuthentic'),alphabet=$('qtAlphabetRecording'),status=$('qtStatus'),picker=$('qtVideoSelect');
+const get=()=>data[index],cur=()=>get()?.steps[step],active=()=>!$('quranAcademy').hidden&&$('quran').classList.contains('active');
+function say(t){status.textContent=t}
+function save(){try{localStorage.setItem('ummahlight-tutor-step',JSON.stringify({index,step}))}catch{}}
+function stopVideo(){if(videoFrame){videoFrame.remove();videoFrame=null}$('qtVideoSlot').replaceChildren(make('div','Watch the lesson here without leaving UmmahLight.','qt-video-placeholder'));$('qtStopVideo').hidden=true}
+function stopRecite(){reciteToken++;reciting=false;reciter.pause();$('qtRecite').textContent='▶ Listen to ayah';$('qtSurahPlay').textContent='▶ Listen twice'}
+function stopAll(msg){stopVideo();stopRecite();alphabet.pause();if(msg)say(msg)}
+function claim(){if(!active())return false;const adhan=$('adhanAudio');if(adhan&&!adhan.paused){say('Please wait for the Adhan to finish.');return false}window.dispatchEvent(new Event('ummah:academy-start'));return true}
+function show(n){
+ const l=get();if(!l)return;step=Math.max(0,Math.min(n,l.steps.length-1));const s=cur();
+ $('qtStepLabel').textContent=s.title;$('qtStepCounter').textContent=(step+1)+' / '+l.steps.length;$('qtProgress').max=l.steps.length;$('qtProgress').value=step+1;$('qtArabic').hidden=!s.ar;$('qtArabic').textContent=s.ar||'';$('qtExplanation').textContent=s.text;
+ $('qtPrev').disabled=step===0;$('qtNext').disabled=step===l.steps.length-1;$('qtReciteRow').hidden=!s.verse;$('qtReciteRef').textContent=s.verse?'Qur’an '+s.verse.join(':'):'';$('qtQariRow').hidden=!s.verse&&!l.surah;
+ document.querySelectorAll('#qLessonContent .q-letter-card').forEach((card,j)=>{card.classList.toggle('qt-current',j===s.card);if(j===s.card)card.setAttribute('aria-current','step');else card.removeAttribute('aria-current')});
+ save();
+}
+function chooseVideo(){
+ stopVideo();const v=videos[picker.value];if(!v)return;
+ $('qtVideoMeta').textContent=v.teacher+' · '+v.title;
+ $('qtVideoSource').href='https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');
+}
+$('qtWatch').addEventListener('click',()=>{const v=videos[picker.value];if(!v||!claim())return;stopAll();const frame=document.createElement('iframe');frame.title=v.title+' · '+v.teacher;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
+ const params=new URLSearchParams({autoplay:'1',rel:'0',playsinline:'1'});if(v.start)params.set('start',String(v.start));if(v.end)params.set('end',String(v.end));
+ frame.src='https://www.youtube-nocookie.com/embed/'+v.id+'?'+params.toString();videoFrame=frame;$('qtVideoSlot').replaceChildren(frame);$('qtStopVideo').hidden=false;say('Recorded lesson opened. Use the player’s Play button if playback does not start.');});
+$('qtStopVideo').addEventListener('click',()=>{stopVideo();say('Video stopped. Continue with the practice exercises.')});picker.addEventListener('change',chooseVideo);
+alphabet.addEventListener('play',()=>{if(!claim()){alphabet.pause();return}stopRecite();stopVideo();say('Listen to the recorded alphabet and repeat each letter.')});alphabet.addEventListener('error',()=>say('Alphabet recording could not load. Use the recorded teacher lesson instead.'));
+function playVerse(s,a,twice=false){
+ if(reciting){stopRecite();say('Recitation stopped.');return}
+ if(!claim())return;stopAll();reciting=true;const run=reciteToken,folder=$('qtQari').value;const path=String(s).padStart(3,'0')+String(a).padStart(3,'0');let count=twice?2:1;
+ reciter.src='https://everyayah.com/data/'+folder+'/'+path+'.mp3';
+ $('qtRecite').textContent='■ Stop ayah';$('qtSurahPlay').textContent='■ Stop ayah';
+ const message=()=>say('Listening to '+$('qtQari').selectedOptions[0].textContent+' · '+s+':'+a+(count>1?' · repeats twice':'')+'. Repeat after the reciter.');
+ const fail=()=>{if(run!==reciteToken)return;stopRecite();say('Recitation could not load. Try another reciter or check your connection.')};
+ reciter.onended=()=>{if(run!==reciteToken)return;if(--count>0){reciter.currentTime=0;reciter.play().catch(fail)}else{stopRecite();say('Ayah finished. Repeat aloud or listen again.')}};
+ reciter.onerror=fail;message();reciter.play().catch(fail);
+}
+$('qtRecite').addEventListener('click',()=>{if(cur()?.verse)playVerse(...cur().verse)});
+$('qtSurahPlay').addEventListener('click',()=>{if(get()?.surah)playVerse(get().surah[0],Number($('qtAyah').value),true)});
+$('qtPrev').addEventListener('click',()=>{stopRecite();show(step-1)});$('qtNext').addEventListener('click',()=>{stopRecite();show(step+1);if(cur().quiz)$('qQuizOptions')?.scrollIntoView({block:'nearest',behavior:'smooth'})});
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const n=Math.floor(Math.random()*(i+1));[a[i],a[n]]=[a[n],a[i]]}return a}
+function test(){
+ const f=get().foundation;practiceQuestions=f?.checks||[];practiceAnswers=Array(practiceQuestions.length).fill(null);const host=$('qtQuestions');host.replaceChildren();
+ practiceQuestions.forEach((q,i)=>{
+   const box=make('div',undefined,'qt-question');box.append(make('strong',(i+1)+'. '+q[0]));
+   const opts=make('div',undefined,'qt-answer-row'),feedback=make('p','','qt-question-feedback');
+   shuffle(q.slice(1).map((label,j)=>({label,correct:j===0}))).forEach(o=>{
+      const b=make('button',o.label,'qt-secondary');b.type='button';b.addEventListener('click',()=>{
+        practiceAnswers[i]=o.correct;for(const x of opts.children){x.classList.remove('qt-answer-correct','qt-answer-wrong');x.setAttribute('aria-pressed','false')}
+        b.setAttribute('aria-pressed','true');b.classList.add(o.correct?'qt-answer-correct':'qt-answer-wrong');feedback.textContent=o.correct?'Correct. Well done.':'Not quite. Review the example and try again.';
+        const score=practiceAnswers.filter(x=>x===true).length;$('qtPracticeScore').textContent=score+' of '+practiceQuestions.length+' correct'+(score===practiceQuestions.length?' · All correct!':'');});
+      opts.append(b);
+   });box.append(opts,feedback);host.append(box)
+ });$('qtPracticeScore').textContent='0 of '+practiceQuestions.length+' correct'
+}
+function renderFoundation(){
+ const f=get().foundation;$('qtFoundation').hidden=!f;if(!f)return;
+ $('qtGoal').textContent=f.goal;$('qtMethod').textContent=f.method;const grid=$('qtDrills');grid.replaceChildren();revealed=false;$('qtToggleLabels').textContent='Reveal answers';
+ f.drill.forEach(([ar,label])=>{const b=make('button',undefined,'qt-drill-card');b.type='button';b.setAttribute('aria-expanded','false');const glyph=make('b',ar);glyph.lang='ar';glyph.dir='rtl';const note=make('small',label);note.hidden=true;b.append(glyph,note,make('span','Tap to reveal','qt-drill-hint'));b.addEventListener('click',()=>{note.hidden=!note.hidden;b.setAttribute('aria-expanded',String(!note.hidden));b.querySelector('span').textContent=note.hidden?'Tap to reveal':'Tap to hide'});grid.append(b)});
+ test();
+}
+$('qtToggleLabels').addEventListener('click',()=>{revealed=!revealed;$('qtToggleLabels').textContent=revealed?'Hide answers':'Reveal answers';$('qtDrills').querySelectorAll('button').forEach(b=>{b.querySelector('small').hidden=!revealed;b.querySelector('span').textContent=revealed?'Tap to hide':'Tap to reveal';b.setAttribute('aria-expanded',String(revealed))})});
+$('qtResetTest').addEventListener('click',test);
+function bindCards(){
+ document.querySelectorAll('#qLessonContent .q-letter-card').forEach((card,i)=>{
+   const at=get().steps.findIndex(s=>s.card===i);if(at<0)return;card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Study '+card.textContent.trim());
+   const focus=()=>{stopRecite();show(at);$('qtStepLabel').scrollIntoView({block:'center',behavior:'smooth'})};
+   card.addEventListener('click',focus);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();focus()}})
  });
- function stopSpeech(){clearTimeout(voiceTimer);voiceTimer=null;if(utterance&&speakAvailable()){utterance.onend=null;utterance.onerror=null;window.speechSynthesis.cancel()}utterance=null;}
- function pauseTeacher(){generation++;playing=false;seekPending=null;narration.pause();stopSpeech();changeButtons()}
- function stopRecite(){reciteRound++;reciting=false;reciter.pause();el('qtRecite').textContent='▶ Hear authentic ayah';el('qtSurahPlay').textContent='▶ Listen & repeat'}
- function stopAll(msg){if(index<0)return;pauseTeacher();stopRecite();if(msg)setStatus(msg)}
- function claim(){if(!active())return false;const adhan=el('adhanAudio');if(adhan&&!adhan.paused){setStatus('Please wait until the Adhan finishes.');return false}window.dispatchEvent(new Event('ummah:academy-start'));return true}
- function stepEnd(){
-   if(!playing)return;
-   if(auto.checked&&step<get().steps.length-1){show(step+1);if(mode==='device')speakStep();return}
-   pauseTeacher();setStatus(step===get().steps.length-1?'Spoken lesson finished. Answer the knowledge check below.':'Step complete. Replay or move to the next example.');
- }
- function speakStep(){
-   if(!speakAvailable()){pauseTeacher();setStatus('Audio is unavailable. Check your connection, or read the written explanation.');return}
-   const token=generation;const s=current(),u=new SpeechSynthesisUtterance(s.speech);utterance=u;u.lang='en-US';u.rate=rate();
-   const voices=window.speechSynthesis.getVoices();const voice=voices.find(v=>v.lang==='en-US'&&v.localService)||voices.find(v=>v.lang.startsWith('en'));if(voice)u.voice=voice;
-   u.onend=()=>{if(token!==generation||!playing)return;utterance=null;stepEnd()};u.onerror=event=>{if(token===generation&&playing){pauseTeacher();setStatus('Your device voice is unavailable. Try again while connected.')}};
-   setStatus('Using your device’s English teacher voice.');window.speechSynthesis.speak(u)
- }
- function start(fromStep=true){
-   if(!claim())return;stopRecite();pauseTeacher();playing=true;changeButtons();const token=generation;
-   if(mode==='device'){speakStep();return}
-   narration.playbackRate=rate();const startAt=current().start;
-   try{narration.currentTime=startAt;seekPending=null}catch{seekPending=startAt}
-   setStatus('Teacher speaking. Follow the Arabic example.');
-   narration.play().catch(()=>{if(token!==generation||!playing)return;mode='device';stopSpeech();speakStep()});
- }
- function go(n,autoplay=false){pauseTeacher();stopRecite();show(n);try{narration.currentTime=current().start}catch{};setStatus(current().quiz?'Complete the knowledge check below.':'Ready. Press Play or choose another example.');if(autoplay)start()}
- narration.addEventListener('loadedmetadata',()=>{if(seekPending!==null){try{narration.currentTime=seekPending}catch{}seekPending=null}});
- narration.addEventListener('timeupdate',()=>{
-   if(!playing||mode!=='recorded'||narration.seeking)return;
-   const now=narration.currentTime,steps=get().steps;
-   // The short silence after each cue provides a visual transition.
-   if(!auto.checked&&now>=current().end-.055){stepEnd();return}
-   if(auto.checked){let found=step;while(found+1<steps.length&&now>=steps[found+1].start-.025)found++;if(found!==step)show(found)}
- });
- narration.addEventListener('ended',()=>{if(playing&&mode==='recorded'){show(get().steps.length-1);pauseTeacher();setStatus('Spoken lesson finished. Answer the knowledge check below.')}});
- narration.addEventListener('error',()=>{if(playing&&mode==='recorded'){mode='device';speakStep()}});
- play.addEventListener('click',()=>{if(playing){pauseTeacher();setStatus('Paused. Press Play to hear this step again.')}else start()});
- el('qtPrev').addEventListener('click',()=>go(step-1,playing));el('qtNext').addEventListener('click',()=>go(step+1,playing));el('qtRepeat').addEventListener('click',()=>{go(step);start()});
- speed.addEventListener('change',()=>{narration.playbackRate=rate();if(playing&&mode==='device'){pauseTeacher();start()}});
- function playVerse(s,a,twice=false){
-    if(reciting){stopRecite();setStatus('Ayah playback stopped.');return}
-    if(!claim())return;pauseTeacher();stopRecite();reciting=true;const run=reciteRound;
-    const path=String(s).padStart(3,'0')+String(a).padStart(3,'0');reciter.src='https://everyayah.com/data/Alafasy_128kbps/'+path+'.mp3';
-    let times=twice?2:1;el('qtRecite').textContent='■ Stop ayah';el('qtSurahPlay').textContent='■ Stop ayah';
-    const message=()=>setStatus('Listening to Mishary Rashid Alafasy · Qur’an '+s+':'+a+(times>1?' · repeats twice':'')+'. Repeat after the reciter.');
-    reciter.onended=()=>{if(run!==reciteRound)return;times--;if(times>0){reciter.currentTime=0;reciter.play().catch(()=>{stopRecite();setStatus('Tap Listen to replay the ayah.')})}else{stopRecite();setStatus('Ayah finished. Now repeat aloud, or replay it.')}};
-    reciter.onerror=()=>{if(run===reciteRound){stopRecite();setStatus('Recitation could not load. Check your internet connection and try again.')}};
-    message();reciter.play().catch(()=>{if(run===reciteRound){stopRecite();setStatus('Recitation could not start. Try again.')}});
- }
- el('qtRecite').addEventListener('click',()=>{if(current().verse)playVerse(...current().verse)});
- el('qtSurahPlay').addEventListener('click',()=>{if(get().surah)playVerse(get().surah[0],Number(el('qtAyah').value),true)});
- function bindCards(){
-   document.querySelectorAll('#qLessonContent .q-letter-card').forEach((card,i)=>{
-      const at=get().steps.findIndex(s=>s.card===i);if(at<0)return;
-      card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Hear '+card.textContent.trim());
-      const activate=()=>{go(at);start();root.scrollIntoView({block:'nearest',behavior:'smooth'})};
-      card.addEventListener('click',activate);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate()}});
-   })
- }
- function load(detail){
-   if(index>=0){pauseTeacher();stopRecite()}
-   index=detail.index;step=0;mode='recorded';let saved;try{saved=JSON.parse(localStorage.getItem('ummahlight-tutor-step')||'null')}catch{}
-   if(saved?.index===index&&Number.isInteger(saved.step))step=Math.max(0,Math.min(saved.step,get().steps.length-1));
-   narration.src='tutor-audio/'+(index+1)+'.mp3';narration.preload='none';bindCards();show(step);
-   const surah=get().surah;el('qtSurahRow').hidden=!surah;el('qtAyah').replaceChildren();if(surah)for(let a=1;a<=surah[1];a++){const o=document.createElement('option');o.value=String(a);o.textContent='Ayah '+a;el('qtAyah').append(o)}
-   setStatus('Press Play to hear your teacher. Tap any Arabic example below to jump to it.');
- }
- shortcut.innerHTML='<label for="qtLessonSelect">Choose a lesson</label><div class="qt-jump"><select id="qtLessonSelect"></select><button type="button" id="qtAlphabet" class="qt-secondary">28 letters</button><button type="button" id="qtSunMoon" class="qt-secondary">Sun &amp; Moon</button><button type="button" id="qtResume" class="qt-secondary">Next unfinished</button></div>';
- const picker=el('qtLessonSelect');course.lessons.forEach((l,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=(i+1)+'. '+l.title;picker.append(o)});
- const jump=i=>{course.select(i);root.scrollIntoView({block:'start',behavior:'smooth'})};
- picker.addEventListener('change',()=>jump(Number(picker.value)));el('qtAlphabet').addEventListener('click',()=>jump(data.findIndex(l=>l.title.startsWith('Complete Arabic Alphabet'))));el('qtSunMoon').addEventListener('click',()=>jump(data.findIndex(l=>l.title==='Solar and Lunar Lām')));
- el('qtResume').addEventListener('click',()=>{const done=course.completed();const i=data.findIndex((_,j)=>!done.includes(j));jump(i<0?0:i)});
- window.addEventListener('ummah:tutor-lesson',e=>{load(e.detail);picker.value=String(e.detail.index)});
- for(const name of ['ummah:adhan-start','ummah:nasheed-start'])window.addEventListener(name,()=>stopAll('Voice teacher paused for other audio.'));
- // Stop teacher if the regular reader begins playing, or the user navigates away.
- el('qAudio')?.addEventListener('play',()=>stopAll('Voice teacher paused for Qur’an recitation.'));
- new MutationObserver(()=>{if(!active())stopAll('Voice teacher paused.')}).observe(el('quran'),{attributes:true,attributeFilter:['class']});
- new MutationObserver(()=>{if(!active())stopAll('Voice teacher paused.')}).observe(el('quranAcademy'),{attributes:true,attributeFilter:['hidden']});
- load(course.current());picker.value=String(index);
+}
+function load(detail){
+ stopAll();index=detail.index;step=0;let saved;try{saved=JSON.parse(localStorage.getItem('ummahlight-tutor-step')||'null')}catch{}
+ if(saved?.index===index&&Number.isInteger(saved.step))step=Math.max(0,Math.min(saved.step,get().steps.length-1));
+ const l=get();picker.replaceChildren();(l.videos||[]).forEach(key=>{const v=videos[key];if(!v)return;const o=make('option',v.title);o.value=key;picker.append(o)});$('qtTeacher').hidden=picker.options.length===0;if(picker.options.length)chooseVideo();
+ $('qtAlphabetAudio').hidden=!l.alphabetAudio;const path=$('qtPath');path.hidden=l.master===undefined;path.replaceChildren();if(l.master!==undefined){path.append(make('strong','Letter '+(l.master+1)+' of 28'));const b=make('button',l.master===27?'Review short vowels →':'Next letter →','qt-secondary');b.type='button';b.addEventListener('click',()=>jump(l.master===27?3:index+1));path.append(b)}
+ const surah=l.surah;$('qtSurahRow').hidden=!surah;$('qtAyah').replaceChildren();if(surah)for(let i=1;i<=surah[1];i++){const o=make('option','Ayah '+i);o.value=String(i);$('qtAyah').append(o)}
+ bindCards();show(step);renderFoundation();say('Watch the recorded teacher when available, read the examples and check your knowledge.');
+}
+short.innerHTML='<div class="qt-start"><button type="button" id="qtStartMaster" class="qt-play">Start with Alif →</button><button type="button" id="qtAlphabet" class="qt-secondary">All 28 letters</button><button type="button" id="qtSunMoon" class="qt-secondary">Sun &amp; Moon</button></div><div class="qt-letter-picker"><label for="qtLetterSelect">Individual letter masterclass</label><select id="qtLetterSelect"></select></div><label for="qtLessonSelect">All academy lessons</label><div class="qt-jump"><select id="qtLessonSelect"></select><button type="button" id="qtResume" class="qt-secondary">Next unfinished lesson</button></div>';
+const lessons=$('qtLessonSelect'),letters=$('qtLetterSelect');const prompt=make('option','Choose a letter…');prompt.value='';letters.append(prompt);
+course.lessons.forEach((l,i)=>{const o=make('option',(i+1)+'. '+l.title);o.value=String(i);lessons.append(o);if(data[i].master!==undefined){const letter=make('option',l.title);letter.value=String(i);letters.append(letter)}});
+function jump(i){if(i<0)return;course.select(i);root.scrollIntoView({block:'start',behavior:'smooth'})}
+const find=t=>data.findIndex(l=>l.title.startsWith(t));
+$('qtStartMaster').addEventListener('click',()=>jump(data.findIndex(l=>l.master===0)));$('qtAlphabet').addEventListener('click',()=>jump(find('Complete Arabic Alphabet')));$('qtSunMoon').addEventListener('click',()=>jump(find('Solar and Lunar Lām')));$('qtResume').addEventListener('click',()=>{const done=course.completed();const next=data.findIndex((_,i)=>!done.includes(i));jump(next<0?0:next)});
+lessons.addEventListener('change',()=>jump(Number(lessons.value)));letters.addEventListener('change',()=>{if(letters.value!=='')jump(Number(letters.value))});
+window.addEventListener('ummah:tutor-lesson',e=>{load(e.detail);lessons.value=String(index);letters.value=get().master!==undefined?String(index):''});
+for(const evt of ['ummah:adhan-start','ummah:nasheed-start'])window.addEventListener(evt,()=>stopAll('Lesson media paused for other audio.'));
+$('qAudio')?.addEventListener('play',()=>stopAll('Lesson media paused for Qur’an reader.'));
+new MutationObserver(()=>{if(!active())stopAll()}).observe($('quran'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(!active())stopAll()}).observe($('quranAcademy'),{attributes:true,attributeFilter:['hidden']});
+load(course.current());lessons.value=String(index);letters.value=get().master!==undefined?String(index):'';
 })();

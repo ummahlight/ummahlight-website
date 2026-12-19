@@ -11,12 +11,11 @@ for (const name of publicFiles) {
     fs.copyFileSync(name, path.join(dist, name));
   }
 }
-if(fs.existsSync('tutor-audio')) fs.cpSync('tutor-audio', path.join(dist,'tutor-audio'),{recursive:true});
 if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error('Missing website entry point');
 console.log('Prepared static site for Cloudflare Pages in dist/');
 
 // Release provenance and revalidation; preserve any existing hosting headers.
 const sha = process.env.CF_PAGES_COMMIT_SHA || process.env.GITHUB_SHA || '';
 const branch = process.env.CF_PAGES_BRANCH || process.env.GITHUB_REF_NAME || '';
-fs.writeFileSync(path.join(dist,'release.json'), JSON.stringify({commit:/^[a-f0-9]{40}$/i.test(sha)?sha:null,branch:branch||null,theme:'courtyard-home-night-inner-light-20261219',features:['ramadan-1448','ramadan-100-faq','ramadan-feeding','mobile-countdown-stack','ramadan-daily-deed-share','quran-ended-sequence','quran-offline-audio','automatic-adhan','adhan-voice-fajr','prayer-calendar-reminders','adhan-offline-delivery','nasheeds-one-ummah-one-heart','guided-quran-voice-teacher-105-lessons']})+'\n');
+fs.writeFileSync(path.join(dist,'release.json'), JSON.stringify({commit:/^[a-f0-9]{40}$/i.test(sha)?sha:null,branch:branch||null,theme:'courtyard-home-night-inner-light-20261219',features:['ramadan-1448','ramadan-100-faq','ramadan-feeding','mobile-countdown-stack','ramadan-daily-deed-share','quran-ended-sequence','quran-offline-audio','automatic-adhan','adhan-voice-fajr','prayer-calendar-reminders','adhan-offline-delivery','nasheeds-one-ummah-one-heart','quran-real-teacher-lessons-133','beginner-letter-masterclass-28','foundation-20-enhanced']})+'\n');
 fs.appendFileSync(path.join(dist,'_headers'), '\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n/manifest.webmanifest\n  Cache-Control: no-cache\n/release.json\n  Cache-Control: no-store\n');
