@@ -75,3 +75,13 @@
 #quran .qt-letter-picker select{background:#fff;color:#173e34;border:1px solid #b8c9b8;border-radius:9px;padding:8px;font-size:14px;min-height:40px;max-width:100%;width:100%}
 #quran .qt-info li{margin:7px 0}
 @media(max-width:500px){#quran .qt-drill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#quran .qt-video-actions button{flex:1 1 auto}}
+/* Compact first view: do not reserve a large empty video before the learner chooses Play. */
+#quran #qTutor .qt-kicker{color:#806322!important;opacity:1!important}
+#quran #qTutor .qt-video-slot{aspect-ratio:auto;min-height:60px}
+#quran #qTutor .qt-video-slot:has(iframe){aspect-ratio:16/9;min-height:0}
+#quran #qTutor .qt-video-placeholder{min-height:60px;display:grid;place-items:center;padding:11px 15px;color:#e8f2e7!important}
+#quran #qTutor .qt-watch{color:#fff!important}
+#quran .q-course-nav .q-course-link{white-space:normal!important;height:auto!important;min-height:44px;line-height:1.35!important;overflow-wrap:anywhere;overflow:visible!important}
+#quran #qTutor .qt-heading h3,#quran #qTutor .qt-foundation h4{color:#113e33!important}
+#quran #qTutor .qt-example p{color:#163b30!important}
+#quran #qTutor .qt-teacher small,#quran #qTutor .qt-source-note{color:#526454!important}
