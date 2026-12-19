@@ -10,8 +10,8 @@ root.innerHTML=`
   <div class="qt-teacher-top"><div><strong>Recorded lesson</strong><small>Listen to an actual instructor, then practise below.</small></div></div>
   <label for="qtVideoSelect">Choose a recorded lesson</label><select id="qtVideoSelect"></select>
   <div class="qt-video-meta" id="qtVideoMeta"></div><div id="qtVideoSlot" class="qt-video-slot"><div class="qt-video-placeholder">Watch the lesson here without leaving UmmahLight.</div></div>
-  <div class="qt-video-actions"><button type="button" id="qtWatch" class="qt-play">▶ Watch teacher</button><button type="button" id="qtStopVideo" class="qt-secondary" hidden>Stop video</button><a id="qtVideoSource" target="_blank" rel="noopener noreferrer">Open original video ↗</a></div>
-  <small class="qt-source-note">Original public video, supplied by its named creator. Internet required; if embedding is restricted, use the original video link.</small>
+  <div class="qt-video-actions"><button type="button" id="qtWatch" class="qt-play">▶ Watch teacher</button><button type="button" id="qtStopVideo" class="qt-secondary" hidden>Stop video</button></div>
+  <small class="qt-source-note">Original public video, supplied by its named creator. Internet required. If this recording is unavailable, choose another lesson from the course library.</small>
 </div>
 <div id="qtAlphabetAudio" class="qt-human-audio" hidden><strong>Listen to the Arabic alphabet</strong><p>Recorded alphabet pronunciation. Listen to the whole sequence and repeat along; it is not synchronised with individual tiles.</p><audio id="qtAlphabetRecording" controls preload="none" src="https://upload.wikimedia.org/wikipedia/commons/8/8f/Arabic_alphabets.ogg"></audio><small><a href="https://commons.wikimedia.org/wiki/File:Arabic_alphabets.ogg" target="_blank" rel="noopener noreferrer">Arabic alphabets.ogg</a> · Atef1975, Wikimedia Commons · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · Unmodified recording</small></div>
 <div id="qtPath" class="qt-path" hidden></div>
@@ -28,7 +28,7 @@ root.innerHTML=`
   <p class="qt-source-note">Tap a card to reveal its reading guide. Repeat each example aloud three times.</p><div id="qtDrills" class="qt-drill-grid"></div>
   <h4>Quick practice test</h4><p class="qt-source-note">Check recognition and written rules. This does not automatically grade pronunciation.</p><div id="qtQuestions"></div><p id="qtPracticeScore" role="status"></p><button class="qt-secondary" type="button" id="qtResetTest">Try the practice test again</button>
 </section>
-<details class="qt-info"><summary>More free learning resources</summary><ul><li><a href="https://academy.arabic101.org/courses/how-to-read-arabic-basics/" target="_blank" rel="noopener noreferrer">Arabic 101 · Arabic literacy course</a></li><li><a href="https://rasoolacademy.com/" target="_blank" rel="noopener noreferrer">Rasool Academy · free recorded Qaida lessons</a></li><li><a href="https://www.open.edu/openlearn/education-development/introduction-arabic" target="_blank" rel="noopener noreferrer">Open University · Introduction to Arabic</a></li><li><a href="https://everyayah.com/" target="_blank" rel="noopener noreferrer">EveryAyah · authentic audio recitations</a></li></ul><p>Independent resources belong to their respective creators. Original UmmahLight exercises are separate. For accurate Tajweed, match what a qualified teacher demonstrates and seek feedback on your own pronunciation.</p></details>
+<button type="button" id="qtBrowseCourses" class="qt-secondary">Browse all recorded courses</button>
 <audio id="qtAuthentic" preload="none" hidden></audio>`;
 const reciter=$('qtAuthentic'),alphabet=$('qtAlphabetRecording'),status=$('qtStatus'),picker=$('qtVideoSelect');
 const get=()=>data[index],cur=()=>get()?.steps[step],active=()=>!$('quranAcademy').hidden&&$('quran').classList.contains('active');
@@ -37,6 +37,7 @@ function save(){try{localStorage.setItem('ummahlight-tutor-step',JSON.stringify(
 function stopVideo(){if(videoFrame){videoFrame.remove();videoFrame=null}$('qtVideoSlot').replaceChildren(make('div','Watch the lesson here without leaving UmmahLight.','qt-video-placeholder'));$('qtStopVideo').hidden=true}
 function stopRecite(){reciteToken++;reciting=false;reciter.pause();$('qtRecite').textContent='▶ Listen to ayah';$('qtSurahPlay').textContent='▶ Listen twice'}
 function stopAll(msg){stopVideo();stopRecite();alphabet.pause();if(msg)say(msg)}
+$('qtBrowseCourses').addEventListener('click',()=>window.ummahOpenCampus?.());
 function claim(){if(!active())return false;const adhan=$('adhanAudio');if(adhan&&!adhan.paused){say('Please wait for the Adhan to finish.');return false}window.dispatchEvent(new Event('ummah:academy-start'));return true}
 function show(n){
  const l=get();if(!l)return;step=Math.max(0,Math.min(n,l.steps.length-1));const s=cur();
@@ -48,7 +49,6 @@ function show(n){
 function chooseVideo(){
  stopVideo();const v=videos[picker.value];if(!v)return;
  $('qtVideoMeta').textContent=v.teacher+' · '+v.title;
- $('qtVideoSource').href='https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');
 }
 $('qtWatch').addEventListener('click',()=>{const v=videos[picker.value];if(!v||!claim())return;stopAll();const frame=document.createElement('iframe');frame.title=v.title+' · '+v.teacher;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';
  const params=new URLSearchParams({autoplay:'1',rel:'0',playsinline:'1'});if(v.start)params.set('start',String(v.start));if(v.end)params.set('end',String(v.end));
@@ -114,7 +114,7 @@ const find=t=>data.findIndex(l=>l.title.startsWith(t));
 $('qtStartMaster').addEventListener('click',()=>jump(data.findIndex(l=>l.master===0)));$('qtAlphabet').addEventListener('click',()=>jump(find('Complete Arabic Alphabet')));$('qtSunMoon').addEventListener('click',()=>jump(find('Solar and Lunar Lām')));$('qtResume').addEventListener('click',()=>{const done=course.completed();const next=data.findIndex((_,i)=>!done.includes(i));jump(next<0?0:next)});
 lessons.addEventListener('change',()=>jump(Number(lessons.value)));letters.addEventListener('change',()=>{if(letters.value!=='')jump(Number(letters.value))});
 window.addEventListener('ummah:tutor-lesson',e=>{load(e.detail);lessons.value=String(index);letters.value=get().master!==undefined?String(index):''});
-for(const evt of ['ummah:adhan-start','ummah:nasheed-start'])window.addEventListener(evt,()=>stopAll('Lesson media paused for other audio.'));
+for(const evt of ['ummah:adhan-start','ummah:nasheed-start','ummah:campus-open'])window.addEventListener(evt,()=>stopAll('Lesson media paused for other audio.'));
 $('qAudio')?.addEventListener('play',()=>stopAll('Lesson media paused for Qur’an reader.'));
 new MutationObserver(()=>{if(!active())stopAll()}).observe($('quran'),{attributes:true,attributeFilter:['class']});
 new MutationObserver(()=>{if(!active())stopAll()}).observe($('quranAcademy'),{attributes:true,attributeFilter:['hidden']});
