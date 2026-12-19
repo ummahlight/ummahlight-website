@@ -5,7 +5,7 @@
 #quran .qc-primary,#quran .qc-secondary,#quran .qc-level,#quran .qc-tab{border:1px solid #b9ccbe;border-radius:10px;min-height:45px;padding:11px 14px;font:inherit!important;font-weight:700!important;line-height:1.35!important;white-space:normal!important;text-align:center;overflow-wrap:break-word;height:auto!important;cursor:pointer;color:#10473b!important;background:#f6faf5!important;max-width:100%;box-sizing:border-box}
 #quran .qc-primary,#quran .qc-level[aria-pressed=true],#quran .qc-tab[aria-pressed=true]{background:#105747!important;color:#fff!important;border-color:#105747!important}
 #quran .qc-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;scroll-margin-top:110px}
-#quran .qc-description{font-size:15px;line-height:1.5;color:#21483d!important;margin:13px 0 18px}
+#quran .qc-description{font-size:15px;line-height:1.5;color:#21483d!important;background:#edf5ed;border-radius:9px;padding:11px 13px;margin:13px 0 18px}
 #quran .qc-resume{background:#e7f0e8;border:1px solid #aac0ae;border-radius:13px;padding:13px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;color:#123e32!important}
 #quran .qc-resume strong,#quran .qc-resume span{display:block;color:#123e32!important}
 #quran .qc-resume span{font-size:13px;margin-top:3px}
