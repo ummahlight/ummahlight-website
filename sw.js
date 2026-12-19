@@ -1,5 +1,5 @@
-const CACHE='ummahlight-shell-v12-quran-repeats-offline-20261219';
-const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='ummahlight-shell-v13-adhan-20261219';
+const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./adhan.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
@@ -24,4 +24,15 @@ self.addEventListener('fetch',event=>{
       return response;
     }).catch(()=>caches.match(request)));
   }
+});
+
+self.addEventListener('notificationclick',event=>{
+ if(!event.notification.tag?.startsWith('ummah-adhan-'))return;
+ event.notification.close();
+ event.waitUntil((async()=>{
+  const clients=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  const target=new URL('/#prayer',self.location.origin).href;
+  const current=clients.find(c=>new URL(c.url).origin===self.location.origin);
+  if(current){await current.navigate(target);await current.focus()}else await self.clients.openWindow(target)
+ })());
 });
