@@ -136,7 +136,13 @@
    const c=await caches.open(AUDIOCACHE);
    for(const p of ['Dhuhr','Fajr']){
     const url=voiceUrl(id,p);let r=await c.match(url);
-    if(!r){r=await fetch(url,{mode:'cors'});if(r.status!==200||r.type==='opaque'||!/(audio|octet-stream|mpeg)/i.test(r.headers.get('content-type')||''))throw Error('Invalid downloadable recording');await c.put(url,r)}
+    if(!r){
+     const valid=x=>x&&x.status===200&&x.type!=='opaque'&&/(audio|octet-stream|mpeg)/i.test(x.headers.get('content-type')||'');
+     try{r=await fetch(url,{mode:'cors'})}catch{r=null}
+     if(!valid(r)){const rec=id+(p==='Fajr'?'-fajr':'');r=await fetch('/api/adhan-audio?voice='+encodeURIComponent(rec))}
+     if(!valid(r))throw Error('Invalid downloadable recording');
+     await c.put(url,r)
+    }
     knownAudio.add(url)
    }
    offlineStatus.textContent='Both recordings are saved on this device. Cached prayer times and saved audio can be used offline while the app is active.'
