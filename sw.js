@@ -1,4 +1,4 @@
-const CACHE='ummahlight-shell-v11-ramadan-faq-feeding-20261219';
+const CACHE='ummahlight-shell-v12-quran-repeats-offline-20261219';
 const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));

@@ -530,7 +530,13 @@ html:where(:has(#home.active)),:where(html:has(#home.active)) body{background:va
 <div class="listenRow"><label for="reciter">Reciter · 53 voices<select id="reciter" aria-label="Choose reciter"></select></label><button id="playSurah" type="button">▶ Play</button></div>
 <div id="qStatus" role="status">Choose a reciter and press Play.</div><progress id="qProgress" max="1" value="0" aria-label="Surah progress"></progress></div>
 <audio id="qAudio" preload="none" hidden></audio>
-<div class="readTools"><label>Surah<select id="surah" aria-label="Choose surah"></select></label><label class="repeatBox">Repeat surah<select id="repeatQ" aria-label="Repeat surah"><option value="auto">Auto · Next surah</option><option value="loop">Repeat continuously</option><option value="1">Play once</option><option value="2">Play twice</option><option value="3">Play 3 times</option><option value="5">Play 5 times</option><option value="7">Play 7 times</option><option value="10">Play 10 times</option><option value="20">Play 20 times</option><option value="30">Play 30 times</option><option value="33">Play 33 times</option><option value="40">Play 40 times</option><option value="50">Play 50 times</option><option value="70">Play 70 times</option><option value="99">Play 99 times</option><option value="100">Play 100 times</option></select><small id="repeatNote">Continue to the next surah automatically.</small></label>
+<div class="readTools"><label>Surah<select id="surah" aria-label="Choose surah"></select></label><label class="repeatBox">Repeat surah<select id="repeatQ" aria-label="Repeat surah"><option value="auto">Auto · Continue to end of Qur’an</option><option value="loop">Repeat continuously</option><option value="1">Play once</option><option value="2">Play twice</option><option value="3">Play 3 times</option><option value="5">Play 5 times</option><option value="7">Play 7 times</option><option value="10">Play 10 times</option><option value="20">Play 20 times</option><option value="30">Play 30 times</option><option value="33">Play 33 times</option><option value="40">Play 40 times</option><option value="50">Play 50 times</option><option value="70">Play 70 times</option><option value="99">Play 99 times</option><option value="100">Play 100 times</option></select><small id="repeatNote">Continue automatically through Surah 114.</small></label>
+<details class="q-settings" id="qOffline"><summary>Offline listening &amp; downloads</summary><div class="q-settings-grid">
+<p style="grid-column:1/-1;margin:0">Save audio for the selected reciter before losing your connection. Saved surahs can be played offline, including repeats. A full Qur’an download may use considerable storage and data; Wi-Fi is recommended. Keep this page open until the download completes.</p>
+<label>Save audio<select id="qDownloadScope"><option value="one">Selected surah</option><option value="five">Selected surah and next 4</option><option value="all">All 114 surahs</option></select></label><button type="button" class="btn dark" id="qDownload">Save for offline</button>
+<label class="check" style="grid-column:1/-1"><input type="checkbox" id="qAutoPrepare" checked> Prepare the next surah in advance (uses data and storage)</label>
+<progress id="qDownloadProgress" max="1" value="0" style="width:100%;grid-column:1/-1" aria-label="Offline download progress"></progress><small id="qDownloadStatus" role="status" style="grid-column:1/-1">Choose audio to save for offline use.</small>
+<button type="button" class="mini-button" id="qClearDownloads" style="grid-column:1/-1">Remove saved audio from this device</button></div></details>
 <div class="sizeTools"><label>Reading layout<select id="readingLayout"><option value="parallel">Side by side</option><option value="stacked">Arabic above translation</option></select></label><label><span>Arabic size</span> <button type="button" class="mini-button" id="arabicSmaller" aria-label="Reduce Arabic text size">A−</button> <button type="button" class="mini-button" id="arabicLarger" aria-label="Increase Arabic text size">A+</button></label><label><span>Translation size</span> <button type="button" class="mini-button" id="englishSmaller" aria-label="Reduce translation text size">A−</button> <button type="button" class="mini-button" id="englishLarger" aria-label="Increase translation text size">A+</button></label></div>
 <details class="q-settings"><summary>Translation &amp; transliteration settings</summary><div class="q-settings-grid"><label>Translation<select id="translation"><option value="en.sahih">Sahih International</option><option value="en.pickthall">Pickthall</option><option value="en.asad">Muhammad Asad</option></select></label><label class="check"><input id="translit" type="checkbox"> Transliteration</label><label class="check"><input id="showMeaning" type="checkbox" checked> Translation</label></div></details></div><div class="quran-reader"><div class="surah-heading"><h3 id="surahArabic">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</h3><p id="surahSubtitle">The Holy Qur’an</p></div><div id="verses"></div></div><p class="reading-notes">Text and translations from AlQuran Cloud. Audio from QuranicAudio and Quran.com. Translation, audio and transliteration availability may vary. Please verify editions against trusted published sources.</p></div>
 <div class="panel q-academy" id="quranAcademy" hidden><span class="eyebrow" style="color:#98722b">UMMAHLIGHT QUR’AN ACADEMY</span><h2>Learn Qur’an & Tajweed</h2><p>Start with Arabic letters, develop accurate reading habits, and practise with your favourite reciter. These introductory lessons complement study with a qualified teacher.</p>
@@ -594,9 +600,10 @@ html:where(:has(#home.active)),:where(html:has(#home.active)) body{background:va
 </div></section>
 <section id="ramadan" class="view"><div class="ramadan-wrap">
 <div class="ram-hero"><span class="ram-kicker">RAMADAN 1448 AH · 2027</span><span class="ram-ar" lang="ar" dir="rtl">رَمَضَانُ مُبَارَكٌ</span><h1>Welcome the month of mercy</h1><p>Ramadan is a time to renew our relationship with Allah, strengthen our character, reconnect with the Qur’an and care for people in need. Begin preparing today, one good deed at a time.</p><div class="ram-datebox"><div><strong>Expected first fast: 8 February 2027</strong><small>Monday, 8 February (estimate). Confirm with your local Islamic authority after the crescent-moon announcement.</small><a class="ram-source" href="https://www.moonsighting.live/moon-sighting/ramadan-1448" target="_blank" rel="noopener noreferrer">Moon-sighting forecast ↗</a></div><div class="ram-count"><b id="ramadanDays">—</b><span id="ramadanDaysLabel">days to estimated start</span></div></div><div class="ram-hero-nav"><button type="button" data-ramadan-jump="ramadanFaq">100 questions &amp; answers ↓</button><button type="button" data-ramadan-jump="ramadanFeeding">Support Ramadan feeding ↓</button></div></div>
+<div class="ram-section" id="ramadanToday"><div class="ram-card" style="border:1px solid #b8a574;background:#fffdf7"><span class="ram-kicker" style="color:#73531b">YOUR RAMADAN JOURNEY</span><h2 style="margin-top:8px">Today’s small good deed</h2><h3 id="ramadanDailyTitle">Make time for the Qur’an</h3><p id="ramadanDailyText">Read a little Qur’an today and reflect on one verse.</p><label class="check" style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="ramadanDailyDone"> I completed today’s action</label><p id="ramadanDailyProgress" role="status" style="margin:8px 0"></p><button type="button" class="btn dark" id="shareRamadanCentre">Share Ramadan reminders ↗</button> <button type="button" class="btn" data-page="quran">Read the Qur’an →</button><small id="ramadanShareStatus" role="status" style="display:block;margin-top:8px"></small></div></div>
 <div class="ram-section ram-feeding" id="ramadanFeeding"><h2>Support our Ramadan feeding programme</h2><p>Worldwide Islamic Prayer Family Foundation invites you to help feed people in need during Ramadan. Your support can help provide iftar, food supplies and essential assistance to less-privileged families, widows and vulnerable neighbours.</p><p><strong>Give whatever you can comfortably afford.</strong> Help us extend compassion and generosity through the blessed month. The Prophet ﷺ encouraged feeding those who fast. <a class="ram-source" href="https://sunnah.com/tirmidhi:807" target="_blank" rel="noopener noreferrer">Jami‘ at-Tirmidhi 807</a></p><div class="ram-donation-grid">
 <div class="ram-donation-panel"><h3>Bank transfer · Ramadan feeding</h3><p><strong>Bank:</strong> Access Bank (Nigeria)<br><strong>Account name:</strong> WORLDWIDE PRAYER FAMILY</p><span class="ram-account" id="ramadanBankNumber">0102684091</span><button type="button" class="ram-pay-action" id="copyRamadanAccount">Copy account number</button><p class="ram-fine" id="ramadanCopyStatus" role="status">Confirm WORLDWIDE PRAYER FAMILY in your banking app. If possible, use “Ramadan feeding” as the transfer narration.</p></div>
-<div class="ram-donation-panel" id="ramadanFlutterwavePanel"><h3>Flutterwave · education support</h3><p>The existing Flutterwave payment page is designated for UmmahLight education, separate from WPF food relief. For Ramadan feeding, please use the foundation’s bank details or contact us for an appropriate online payment option.</p><a class="ram-pay-action gold" href="https://flutterwave.com/donate/c1tvddp2jivy" target="_blank" rel="noopener noreferrer">Support education via Flutterwave ↗</a><p class="ram-fine">This opens the existing hosted payment page. Review its stated purpose, amount and payment frequency before confirming.</p></div>
+<div class="ram-donation-panel" id="ramadanFlutterwavePanel"><h3>Flutterwave · Ramadan support</h3><p>Support our Ramadan feeding and community activities online through our existing Flutterwave donation page, authorised by the foundation for Ramadan support.</p><a class="ram-pay-action gold" href="https://flutterwave.com/donate/c1tvddp2jivy" target="_blank" rel="noopener noreferrer">Support Ramadan via Flutterwave ↗</a><p class="ram-fine">The hosted page may still show UmmahLight education. Review the payment details and, if there is no purpose field, send your payment reference to the foundation so we can identify your Ramadan contribution.</p></div>
 </div><div class="ram-help"><p>For Ramadan feeding donations, volunteer enquiries or payment confirmation:</p><a href="https://wa.me/2348053889115" target="_blank" rel="noopener noreferrer">WhatsApp the foundation ↗</a><a href="mailto:Worldwideprayerfamily@gmail.com">Email the foundation ↗</a></div></div>
 <div class="ram-section"><h2>Why Ramadan matters</h2><div class="ram-grid">
 <article class="ram-card"><h3>Fasting and taqwa</h3><p>Allah prescribed fasting to nurture mindfulness of Him. Ramadan is more than going without food or drink: it teaches self-restraint, patience and sincerity.</p><a class="ram-source" href="https://quran.com/2/183">Qur’an 2:183</a></article>
@@ -650,7 +657,7 @@ chapterMenu.value=chapter;
 function voiceQ(){return voices.find(v=>v[0]===Number(voiceMenu.value))||voices[0]}
 function keyQ(n=chapter){return voiceMenu.value+'-'+n}
 function urlQ(n){return 'https://download.quranicaudio.com/quran/'+voiceQ()[2]+String(n).padStart(3,'0')+'.mp3'}
-function saveQ(){try{localStorage.setItem(qKey,JSON.stringify({voice:voiceQ()[0],chapter,time:offsetQ}))}catch{}}
+function saveQ(){try{localStorage.setItem(qKey,JSON.stringify({voice:voiceQ()[0],chapter,time:offsetQ,repeat:repeatModeQ,round:roundQ}))}catch{}}
 function labelQ(){return chapterMenu.selectedOptions[0]?.textContent.split(' — ')[0]||'Surah '+chapter}
 let pendingCallQ=false,returnTimerQ=null,sessionQ=null;
 try{sessionQ=navigator.audioSession;if(sessionQ)sessionQ.type='playback'}catch{}
@@ -662,7 +669,7 @@ function captureQ(){
  saveQ()
 }
 function interruptedQ(){
- if(!activeQ||!sourceQ||qPlayer.ended||qPlayer.error||timerQ)return;
+ if(!activeQ||!sourceQ||qPlayer.ended||qPlayer.error||timerQ||switchingQ)return;
  if(!pendingCallQ){captureQ();pendingCallQ=true;requestQ++}
  drawQ()
 }
@@ -690,44 +697,100 @@ window.addEventListener('focus',()=>returnAudioQ());
 window.addEventListener('pageshow',()=>returnAudioQ());
 document.addEventListener('resume',()=>returnAudioQ());
 const repeatQ=$('repeatQ');
-let roundQ=1,repeatModeQ='auto';
-repeatQ.value='auto';
-// Keep the media element active through boundaries. Native loops do not emit ended.
-let lastTimeQ=0,lateTextQ=false,preloadQ=null,preparedQ='';
-function syncLoopQ(){
- qPlayer.loop=repeatModeQ==='loop'||(repeatModeQ==='auto'?document.hidden===true:roundQ<Number(repeatModeQ))
+let repeatModeQ=[...repeatQ.options].some(o=>o.value===savedQ.repeat)?savedQ.repeat:'auto';
+let roundQ=repeatModeQ==='auto'||repeatModeQ==='loop'?1:Math.max(1,Math.min(Number(repeatModeQ),Number(savedQ.round)||1));
+repeatQ.value=repeatModeQ;
+let lateTextQ=false,switchingQ=false,seekQ=null,actualQ='',blobQ='',stallQ=null,preparedQ='',readyNextQ=null,preloadQ=null;
+const OfflineQ='ummahlight-quran-audio-v1', downloadingQ=new Map(), foundQ=new Set();
+let offlineReadyQ=false,manualQ=null,prepareEnabledQ=true,offlineGenerationQ=0;
+try{prepareEnabledQ=localStorage.getItem('ummah-q-prepare')!=='off'}catch{}
+$('qAutoPrepare').checked=prepareEnabledQ;
+const offlineStatusQ=$('qDownloadStatus'),offlineProgressQ=$('qDownloadProgress');
+function directQ(voice,n){return 'https://download.quranicaudio.com/quran/'+voice[2]+String(n).padStart(3,'0')+'.mp3'}
+async function offlineIndexQ(){
+ try{let c=await caches.open(OfflineQ);for(let k of await c.keys())foundQ.add(k.url)}catch{}
+ offlineReadyQ=true;offlineInfoQ()
 }
-function warmQ(){
- if(!activeQ||repeatModeQ!=='auto'||!Number.isFinite(qPlayer.duration)||qPlayer.duration-qPlayer.currentTime>12||typeof Audio==='undefined')return;
- const n=chapter%114+1,target=audioCatalog.get(keyQ(n))?.url||urlQ(n);
- if(preparedQ===target)return;
- preparedQ=target;
- if(!preloadQ)preloadQ=new Audio();
- preloadQ.preload='metadata';preloadQ.src=target
+function offlineInfoQ(){
+ if(manualQ)return;
+ const v=voiceQ(),count=Array.from({length:114},(_,i)=>directQ(v,i+1)).filter(u=>foundQ.has(u)).length;
+ offlineStatusQ.textContent=count+' of 114 surahs saved for '+v[1]+'. '+(foundQ.has(urlQ(chapter))?'Selected surah is available offline.':'Selected surah is not saved yet.');
+ if(!manualQ){offlineProgressQ.max=114;offlineProgressQ.value=count}
 }
-function boundaryQ(){
- if(!activeQ||!sourceQ||pendingCallQ||qPlayer.error||qPlayer.ended||!qPlayer.loop)return false;
- const t=qPlayer.currentTime,d=qPlayer.duration;
- if(!Number.isFinite(d)||d<=0||t>Math.min(2,d*.2))return false;
- // Screen-off timeupdate delivery can be sparse. The native loop seeks to zero.
- const wrapped=lastTimeQ>=Math.max(d*.7,d-6);
- const backgroundSeek=document.hidden&&qPlayer.seeking&&t<.1&&lastTimeQ>2;
- if(!wrapped&&!backgroundSeek)return false;
- lastTimeQ=0;offsetQ=0;lastSaveQ=-1;
- if(repeatModeQ==='auto'){changeQ(chapter%114+1,true);return true}
- roundQ++;syncLoopQ();markQ(-1);saveQ();drawQ();return false
+async function saveAudioQ(url){
+ if(downloadingQ.has(url))return downloadingQ.get(url);
+ const generation=offlineGenerationQ;
+ const job=(async()=>{
+  const c=await caches.open(OfflineQ),cached=await c.match(url);
+  if(cached){foundQ.add(url);offlineInfoQ();return true}
+  const response=await fetch(url,{mode:'cors',cache:'default'});
+  if(response.status!==200||response.type==='opaque'||!(response.headers.get('content-type')||'').match(/audio|octet-stream|mpeg/i))throw Error('Audio source did not provide a complete downloadable file.');
+  if(generation!==offlineGenerationQ)throw Error('Download cancelled');
+  await c.put(url,response);
+  if(generation!==offlineGenerationQ){await c.delete(url);throw Error('Download cancelled')}
+  foundQ.add(url);offlineInfoQ();return true
+ })();
+ downloadingQ.set(url,job);
+ try{return await job}finally{downloadingQ.delete(url)}
 }
-qPlayer.addEventListener('seeking',boundaryQ);
-qPlayer.addEventListener('seeked',boundaryQ);
-function repeatLabelQ(){
- if(repeatModeQ==='auto')return '';
- return repeatModeQ==='loop'?' · Loop '+roundQ:' · '+roundQ+' of '+repeatModeQ
+async function cachedBlobQ(url){
+ try{let r=await (await caches.open(OfflineQ)).match(url);if(r){foundQ.add(url);return URL.createObjectURL(await r.blob())}foundQ.delete(url)}catch{}
+ return ''
 }
-repeatQ.onchange=()=>{
- repeatModeQ=repeatQ.value;roundQ=1;syncLoopQ();if(repeatModeQ==='auto')catalogQ(chapter%114+1);
- $('repeatNote').textContent=repeatModeQ==='auto'?'Continue to the next surah automatically.':repeatModeQ==='loop'?'This surah repeats until you pause.':'Stops after '+repeatModeQ+(repeatModeQ==='1'?' play.':' plays.');
- drawQ()
+function releasePreparedQ(){
+ if(readyNextQ?.blob)URL.revokeObjectURL(readyNextQ.blob);
+ readyNextQ=null;preparedQ='';
+ if(preloadQ){preloadQ.removeAttribute('src');preloadQ.load();preloadQ=null}
+}
+$('qAutoPrepare').onchange=()=>{
+ prepareEnabledQ=$('qAutoPrepare').checked;
+ try{localStorage.setItem('ummah-q-prepare',prepareEnabledQ?'on':'off')}catch{}
+ if(!prepareEnabledQ)releasePreparedQ();else warmQ()
 };
+$('qDownload').onclick=async()=>{
+ if(manualQ){manualQ.cancelled=true;offlineStatusQ.textContent='Stopping after the current download…';return}
+ if(!('caches' in window)){offlineStatusQ.textContent='Offline audio storage is unavailable in this browser.';return}
+ const v=voiceQ(),scope=$('qDownloadScope').value,first=scope==='all'?1:chapter,last=scope==='all'?114:scope==='five'?Math.min(114,chapter+4):chapter;
+ const batch={cancelled:false};manualQ=batch;$('qDownload').textContent='Stop download';offlineProgressQ.max=last-first+1;offlineProgressQ.value=0;
+ try{if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});for(let n=first;n<=last&&!batch.cancelled;n++){
+  offlineStatusQ.textContent='Saving surah '+n+' of '+last+' · '+v[1]+'…';
+  await saveAudioQ(directQ(v,n));offlineProgressQ.value=n-first+1
+ }}catch(e){offlineStatusQ.textContent='Download stopped. Already saved audio remains available. Check your connection or free storage, then try again.';manualQ=null;$('qDownload').textContent='Save for offline';return}
+ manualQ=null;$('qDownload').textContent='Save for offline';offlineInfoQ()
+};
+$('qClearDownloads').onclick=async()=>{
+ if(manualQ){offlineStatusQ.textContent='Stop the current download before removing saved audio.';return}
+ if(!confirm('Remove all saved Qur’an audio from this device?'))return;
+ offlineGenerationQ++;releasePreparedQ();try{await caches.delete(OfflineQ);foundQ.clear();offlineInfoQ()}catch{offlineStatusQ.textContent='Could not remove saved audio.'}
+};
+function syncLoopQ(){qPlayer.loop=repeatModeQ==='loop'}
+function repeatLabelQ(){return repeatModeQ==='auto'?' · Auto':repeatModeQ==='loop'?' · Continuous':' · '+roundQ+' of '+repeatModeQ}
+function repeatNoteQ(){
+ $('repeatNote').textContent=repeatModeQ==='auto'?'Continues automatically through Surah 114.':repeatModeQ==='loop'?'This surah repeats until you pause.':'Stops after '+repeatModeQ+(repeatModeQ==='1'?' play.':' plays.')
+}
+repeatNoteQ();syncLoopQ();offlineIndexQ();
+repeatQ.onchange=()=>{
+ repeatModeQ=repeatQ.value;roundQ=1;syncLoopQ();repeatNoteQ();releasePreparedQ();saveQ();drawQ();warmQ()
+};
+function warmQ(){
+ if(!activeQ||!prepareEnabledQ||navigator.connection?.saveData||navigator.onLine===false)return;
+ const n=repeatModeQ==='auto'?chapter+1:chapter;
+ if(n>114||repeatModeQ==='1')return;
+ const target=urlQ(n);
+ if(preparedQ===target)return;
+ releasePreparedQ();preparedQ=target;
+ // Keep one chapter ahead. The same saved file is also usable without a connection.
+ saveAudioQ(target).then(async()=>{
+  if(preparedQ!==target||n===chapter)return;
+  const blob=await cachedBlobQ(target);
+  if(preparedQ!==target){if(blob)URL.revokeObjectURL(blob);return}
+  readyNextQ={target,blob}
+ }).catch(()=>{
+  // If a provider disallows downloads, native preloading still helps on a stable connection.
+  if(preparedQ!==target||n===chapter||typeof Audio==='undefined')return;
+  preloadQ=new Audio();preloadQ.preload='auto';preloadQ.src=target
+ });
+}
 function drawQ(message){
  if(pendingCallQ)message=labelQ()+' · Waiting for audio to return';
  toggleQ.textContent=activeQ?'Ⅱ Pause':offsetQ>0?'▶ Resume':'▶ Play';
@@ -754,9 +817,8 @@ function markQ(i){
  drawQ()
 }
 function tickQ(){
- if(pendingCallQ||!sourceQ||qPlayer.ended||qPlayer.readyState<1)return;
- if(boundaryQ())return;
- lastTimeQ=offsetQ=qPlayer.currentTime;warmQ();
+ if(pendingCallQ||switchingQ||!sourceQ||qPlayer.ended||qPlayer.readyState<1)return;
+ offsetQ=qPlayer.currentTime;
  $('qProgress').value=qPlayer.duration?offsetQ/qPlayer.duration:0;
  if(Math.floor(offsetQ/4)!==lastSaveQ){saveQ();lastSaveQ=Math.floor(offsetQ/4)}
  if(rowsQ.length){let i=rowsQ.findIndex(t=>t.timestamp_from>offsetQ*1000);if(i<0)i=rowsQ.length;
@@ -765,60 +827,78 @@ function tickQ(){
 function metadataQ(){
  if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:labelQ(),artist:voiceQ()[1],album:'UmmahLight · Qur’an'})}catch{}
 }
+function releaseSourceQ(){if(blobQ){URL.revokeObjectURL(blobQ);blobQ=''}actualQ='';sourceQ=''}
 function stopQ(){
- captureQ();clearReturnQ();activeQ=false;requestQ++;clearTimeout(timerQ);timerQ=null;qPlayer.pause();saveQ();drawQ()
+ captureQ();clearReturnQ();activeQ=false;switchingQ=false;requestQ++;clearTimeout(timerQ);timerQ=null;clearTimeout(stallQ);stallQ=null;qPlayer.pause();saveQ();drawQ()
 }
 function failedQ(){
  if(!activeQ||timerQ)return;
  if(pendingCallQ)clearReturnQ();
- if(retryQ++>=3){stopQ();sourceQ='';drawQ('Audio unavailable. Press Play to retry.');return}
- drawQ('Reconnecting · '+labelQ());
- timerQ=setTimeout(()=>{timerQ=null;if(activeQ)startQ(true)},retryQ*1200);
+ if(!switchingQ)captureQ();switchingQ=true;clearTimeout(stallQ);stallQ=null;
+ const delay=Math.min(20000,1000*2**Math.min(retryQ++,5));
+ drawQ((navigator.onLine===false?'Offline · waiting for connection or saved audio':'Reconnecting')+' · '+labelQ()+repeatLabelQ());
+ timerQ=setTimeout(()=>{timerQ=null;if(activeQ)startQ(true)},delay);
+}
+function playCurrentQ(turn){
+ if(turn!==requestQ||!activeQ)return;
+ metadataQ();drawQ('Loading · '+labelQ()+repeatLabelQ());
+ qPlayer.play().catch(e=>{if(turn!==requestQ||!activeQ)return;
+ if(e.name==='NotAllowedError'){stopQ();drawQ('Tap Play to resume audio · '+labelQ()+repeatLabelQ())}else failedQ()});
+}
+function setSourceQ(target,blob,item,turn){
+ if(turn!==requestQ||!activeQ){if(blob)URL.revokeObjectURL(blob);return}
+ releaseSourceQ();sourceQ=target;blobQ=blob||'';actualQ=blob||target;rowsQ=target===item?.url?item.rows:[];
+ seekQ=offsetQ>0?offsetQ:null;qPlayer.src=actualQ;
+ if(seekQ!==null&&qPlayer.readyState>=1){try{qPlayer.currentTime=seekQ;seekQ=null}catch{}}
+ playCurrentQ(turn)
 }
 function startQ(fallback=false){
- if(sessionQ?.state==="interrupted"&&sourceQ){activeQ=true;interruptedQ();return}
- clearReturnQ();
- clearTimeout(timerQ);timerQ=null;activeQ=true;const turn=++requestQ;syncLoopQ();
- const item=audioCatalog.get(keyQ());
- if(!sourceQ||fallback||qPlayer.error||qPlayer.ended){
- const target=!fallback&&item?item.url:urlQ(chapter);
- rowsQ=target===item?.url?item.rows:[];
- lastTimeQ=0;sourceQ=target;qPlayer.src=target;
- if(offsetQ>0)qPlayer.currentTime=offsetQ;
+ if(sessionQ?.state==="interrupted"&&sourceQ){activeQ=true;switchingQ=false;interruptedQ();return}
+ clearReturnQ();clearTimeout(timerQ);timerQ=null;clearTimeout(stallQ);stallQ=null;
+ activeQ=true;switchingQ=true;const turn=++requestQ;syncLoopQ();
+ // Preserve the same media element and its buffer when resuming or repeating.
+ if(sourceQ&&!fallback&&!qPlayer.error){if(qPlayer.ended||offsetQ===0){try{qPlayer.currentTime=0}catch{}}playCurrentQ(turn);return}
+ const direct=urlQ(chapter),item=audioCatalog.get(keyQ());
+ if(readyNextQ?.target===direct&&readyNextQ.blob){
+  const blob=readyNextQ.blob;readyNextQ=null;setSourceQ(direct,blob,item,turn);return
  }
- metadataQ();drawQ('Loading · '+labelQ());
- qPlayer.play().catch(e=>{if(turn!==requestQ||!activeQ)return;
- if(e.name==='NotAllowedError'){stopQ();drawQ('Playback interrupted. Tap to continue.')}else failedQ()});
- if(repeatModeQ==='auto')catalogQ(chapter%114+1)
+ const stream=()=>setSourceQ(fallback||preparedQ===direct?direct:item?.url||direct,'',item,turn);
+ if(foundQ.has(direct)||!offlineReadyQ||navigator.onLine===false||fallback){
+  cachedBlobQ(direct).then(blob=>{if(blob)setSourceQ(direct,blob,item,turn);else stream()}).catch(stream)
+ }else stream()
 }
 function changeQ(n,play=activeQ){
- lastTimeQ=0;roundQ=1;preparedQ='';
- clearReturnQ();
- requestQ++;clearTimeout(timerQ);timerQ=null;retryQ=0;sourceQ='';rowsQ=[];offsetQ=0;lastSaveQ=-1;
- if(!play)qPlayer.pause();chapter=n;chapterMenu.value=n;activeQ=play;markQ(-1);$('qProgress').value=0;saveQ();drawQ();
- if(play)startQ();else{qPlayer.removeAttribute('src');qPlayer.load()}
+ const keep=readyNextQ?.target===urlQ(n)?readyNextQ:null;
+ if(keep)readyNextQ=null;
+ releasePreparedQ();readyNextQ=keep;
+ roundQ=1;clearReturnQ();switchingQ=true;requestQ++;clearTimeout(timerQ);timerQ=null;clearTimeout(stallQ);stallQ=null;
+ retryQ=0;releaseSourceQ();rowsQ=[];offsetQ=0;seekQ=null;lastSaveQ=-1;
+ chapter=n;chapterMenu.value=n;activeQ=play;markQ(-1);$('qProgress').value=0;saveQ();drawQ();offlineInfoQ();
+ if(play)startQ();else{qPlayer.pause();qPlayer.removeAttribute('src');qPlayer.load();switchingQ=false}
  if(document.hidden){lateTextQ=true;loadVersion++}else{lateTextQ=false;loadSurah()}
  catalogQ(n)
 }
 toggleQ.onclick=()=>{if(activeQ)stopQ();else{retryQ=0;startQ()}};
 voiceMenu.onchange=()=>changeQ(chapter);
 chapterMenu.onchange=()=>changeQ(Number(chapterMenu.value));
-function finishChapterQ(){
- if(!activeQ||!qPlayer.ended)return;
- lastTimeQ=0;
- if(repeatModeQ==='auto'){changeQ(chapter%114+1,true);return}
- const finished=repeatModeQ!=='loop'&&roundQ>=Number(repeatModeQ);
- clearReturnQ();clearTimeout(timerQ);timerQ=null;retryQ=0;requestQ++;
- offsetQ=0;lastSaveQ=-1;currentQ=-1;
- document.querySelector('#verses .playing-ayah')?.classList.remove('playing-ayah');
- $('qProgress').value=0;saveQ();
- if(finished){
-  activeQ=false;roundQ=1;sourceQ='';rowsQ=[];
-  qPlayer.removeAttribute('src');qPlayer.load();
-  drawQ(labelQ()+' · Completed '+repeatModeQ+(repeatModeQ==='1'?' play':' plays'));return
- }
- roundQ++;qPlayer.currentTime=0;startQ()
+function completeQ(message){
+ clearReturnQ();clearTimeout(timerQ);timerQ=null;clearTimeout(stallQ);stallQ=null;
+ activeQ=false;switchingQ=false;requestQ++;qPlayer.pause();offsetQ=0;roundQ=1;lastSaveQ=-1;markQ(-1);$('qProgress').value=0;saveQ();drawQ(message)
 }
+function finishChapterQ(){
+ if(!activeQ||switchingQ||!qPlayer.ended)return;
+ if(repeatModeQ==='auto'){
+  if(chapter===114){completeQ('Completed the Qur’an · Surah 114');return}
+  changeQ(chapter+1,true);return
+ }
+ if(repeatModeQ!=='loop'&&roundQ>=Number(repeatModeQ)){completeQ(labelQ()+' · Completed '+repeatModeQ+(repeatModeQ==='1'?' play':' plays'));return}
+ // An ended event advances exactly one repeat. Do not reload the audio file.
+ switchingQ=true;roundQ++;offsetQ=0;lastSaveQ=-1;markQ(-1);$('qProgress').value=0;saveQ();
+ try{qPlayer.currentTime=0}catch{}startQ()
+}
+qPlayer.addEventListener('loadedmetadata',()=>{
+ if(seekQ!==null&&sourceQ){try{qPlayer.currentTime=Math.min(seekQ,Math.max(0,qPlayer.duration-.1));seekQ=null}catch{}}
+});
 qPlayer.addEventListener('ended',finishChapterQ);
 function checkReturnQ(){
  if(activeQ&&qPlayer.ended)finishChapterQ();
@@ -827,17 +907,30 @@ function checkReturnQ(){
 window.addEventListener('pageshow',checkReturnQ);
 document.addEventListener('resume',checkReturnQ);
 qPlayer.addEventListener('error',()=>{if(qPlayer.error&&sourceQ)failedQ()});
-qPlayer.addEventListener('timeupdate',tickQ);
-qPlayer.addEventListener('playing',()=>{if(!activeQ){qPlayer.pause();return}if(sessionQ?.state==="interrupted"){interruptedQ();return}clearReturnQ();retryQ=0;clearTimeout(timerQ);timerQ=null;drawQ()});
+qPlayer.addEventListener('timeupdate',()=>{tickQ();if(stallQ){clearTimeout(stallQ);stallQ=null}});
+function watchStallQ(){
+ if(!activeQ||pendingCallQ||stallQ||qPlayer.ended)return;
+ const pos=qPlayer.currentTime;
+ stallQ=setTimeout(()=>{stallQ=null;if(activeQ&&!pendingCallQ&&!qPlayer.ended&&Math.abs(qPlayer.currentTime-pos)<.05)failedQ()},15000)
+}
+qPlayer.addEventListener('waiting',watchStallQ);
+qPlayer.addEventListener('stalled',watchStallQ);
+qPlayer.addEventListener('playing',()=>{
+ if(!activeQ){qPlayer.pause();return}
+ switchingQ=false;
+ if(sessionQ?.state==="interrupted"){interruptedQ();return}
+ clearReturnQ();retryQ=0;clearTimeout(timerQ);timerQ=null;clearTimeout(stallQ);stallQ=null;drawQ();warmQ();
+ if(repeatModeQ==='auto'&&chapter<114)catalogQ(chapter+1)
+});
 qPlayer.addEventListener('pause',()=>{if(qPlayer.paused)interruptedQ()});
-window.addEventListener('pagehide',saveQ);
+window.addEventListener('online',()=>{if(activeQ&&timerQ){clearTimeout(timerQ);timerQ=null;startQ(true)}else warmQ()});
+window.addEventListener('pagehide',()=>{captureQ()});
 document.addEventListener('visibilitychange',()=>{
  checkReturnQ();
- if(document.hidden){syncLoopQ();captureQ();lastTimeQ=offsetQ;return}
- if(!pendingCallQ)tickQ();
- syncLoopQ();returnAudioQ()
+ if(document.hidden){captureQ();return}
+ if(!pendingCallQ)tickQ();returnAudioQ()
 });
-if('mediaSession' in navigator)for(const [action,fn] of Object.entries({play:()=>startQ(),pause:stopQ,stop:stopQ,nexttrack:()=>changeQ(chapter%114+1,true),previoustrack:()=>changeQ(chapter===1?114:chapter-1,true)}))try{navigator.mediaSession.setActionHandler(action,fn)}catch{}
+if('mediaSession' in navigator)for(const [action,fn] of Object.entries({play:()=>startQ(),pause:stopQ,stop:stopQ,nexttrack:()=>chapter<114?changeQ(chapter+1,true):completeQ('Completed the Qur’an · Surah 114'),previoustrack:()=>changeQ(Math.max(1,chapter-1),true)}))try{navigator.mediaSession.setActionHandler(action,fn)}catch{}
 async function initQuran(){
  drawQ();catalogQ(chapter);loadSurah();
  try{const list=await getJSON(api+'/surah');for(const n of list)chapterMenu.options[n.number-1].textContent=n.number+'. '+n.englishName+' — '+n.name;
@@ -1198,7 +1291,34 @@ document.getElementById('welcomeMotion').onclick=function(){
   else if(today<seasonEnd){$('ramadanHeadline').textContent='Ramadan 1448 AH';$('ramadanBannerDate').textContent='Follow your local moon-sighting announcement and Ramadan guidance';$('ramadanDays').textContent='1448';$('ramadanDaysLabel').textContent='Hijri year · estimated season';}
   else{$('ramadanHeadline').textContent='Ramadan learning centre';$('ramadanBannerDate').textContent='Keep the lessons of Ramadan alive';$('ramadanDays').textContent='1448';$('ramadanDaysLabel').textContent='2027 edition';$('ramadanNotice').classList.add('ramadan-still');}
  }
- tick();setInterval(tick,60000);
+ const deeds=[
+ ['Reconnect with the Qur’an','Read a few verses and reflect on one lesson to put into practice.'],
+ ['Prepare to feed someone','Plan a meal or set aside what you can comfortably give to a family in need.'],
+ ['Practise patience','Choose one situation today in which you will respond with patience and kindness.'],
+ ['Make sincere du’a','Make time to ask Allah for forgiveness, guidance and well-being for your family and community.'],
+ ['Visit or call a loved one','Check on a parent, relative, neighbour or someone who may be lonely.'],
+ ['Review your Ramadan routine','Choose a regular time for Qur’an, prayer and rest before Ramadan begins.'],
+ ['Share beneficial knowledge','Invite a friend to learn about Ramadan and share a useful reminder from this centre.'],
+ ['Give quietly','Choose a small act of charity or service without seeking recognition.'],
+ ['Learn something new','Read a question from the Ramadan learning centre and discuss it with your family.'],
+ ['Renew your intention','Take a moment to think about the habits you want to improve for the sake of Allah.'],
+ ['Prepare your household','Make a simple Ramadan plan with your family, including time for worship and helping others.'],
+ ['Seek forgiveness','Set aside a quiet moment to reflect on your actions and seek Allah’s forgiveness.']
+ ];
+ let deedDay='',doneDays=[];try{doneDays=JSON.parse(localStorage.getItem('ummah-ramadan-deeds-1448')||'[]');if(!Array.isArray(doneDays))doneDays=[]}catch{}
+ function daily(){
+  const p=Object.fromEntries(fmt.formatToParts(new Date()).filter(x=>x.type!=='literal').map(x=>[x.type,+x.value]));
+  const d=Date.UTC(p.year,p.month-1,p.day);deedDay=new Date(d).toISOString().slice(0,10);
+  const item=deeds[Math.floor(d/day)%deeds.length];$('ramadanDailyTitle').textContent=item[0];$('ramadanDailyText').textContent=item[1];
+  $('ramadanDailyDone').checked=doneDays.includes(deedDay);
+  $('ramadanDailyProgress').textContent=doneDays.length+' day'+(doneDays.length===1?'':'s')+' of good deeds recorded on this device.';
+ }
+ $('ramadanDailyDone').onchange=()=>{doneDays=doneDays.filter(d=>d!==deedDay);if($('ramadanDailyDone').checked)doneDays.push(deedDay);try{localStorage.setItem('ummah-ramadan-deeds-1448',JSON.stringify(doneDays))}catch{}daily()};
+ $('shareRamadanCentre').onclick=async()=>{
+  const url=location.origin+'/#ramadan';const data={title:'UmmahLight · Ramadan learning centre',text:'Prepare for Ramadan with daily reminders, 100 questions and answers, Qur’an and Ramadan feeding.',url};
+  try{if(navigator.share){await navigator.share(data);$('ramadanShareStatus').textContent='';return}await navigator.clipboard.writeText(url);$('ramadanShareStatus').textContent='Ramadan centre link copied.'}catch(e){if(e.name!=='AbortError')$('ramadanShareStatus').textContent='Share this link: '+url}
+ };
+ tick();daily();setInterval(()=>{tick();daily()},60000);
  const motion=$('ramadanMotion'),notice=$('ramadanNotice');
  motion.addEventListener('click',()=>{const paused=notice.classList.toggle('ramadan-still');motion.setAttribute('aria-pressed',String(paused));motion.setAttribute('aria-label',paused?'Resume Ramadan announcement animation':'Pause Ramadan announcement animation');motion.textContent=paused?'▶':'Ⅱ';});
  const boxes=[...$('ramadanChecklist').querySelectorAll('input[type=checkbox]')],key='ummahlight-ramadan-1448-preparation';
