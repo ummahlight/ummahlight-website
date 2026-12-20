@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id);if(!$('market')||!$('membership'))return;
 const API='/api/community/';
-const MAX_PRODUCTS=12;
+const MAX_PRODUCTS=12,MAX_DIRECT_VIDEO=100*1024*1024;
 const cats=['Food & groceries','Fashion & modest wear','Books & education','Health & beauty','Home & lifestyle','Agriculture & livestock','Technology & services','Skills & tutoring','Other'];
 const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
 const display=typeof Intl.DisplayNames==='function'?new Intl.DisplayNames(['en'],{type:'region'}):null;
@@ -20,7 +20,7 @@ async function request(path,options={}){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),120000);let response;
  try{response=await fetch(API+path,{cache:'no-store',credentials:'same-origin',signal:controller.signal,...options});}catch(err){throw new Error(err.name==='AbortError'?'The connection timed out. Your entries are still here; please try again.':'Connection failed. Check your internet and try again. Your entries are still here.');}finally{clearTimeout(timer);}
  let result;try{result=await response.json();}catch{throw new Error('The community service is not yet available. Please try again later.');}
- if(!response.ok)throw new Error(result.error||'Community registration is not yet active. Please check back.');
+ if(!response.ok){const err=new Error(result.error||'Community registration is not yet active. Please check back.');err.status=response.status;throw err;}
  return result;
 }
 function post(path,data,token){return request(path,{method:'POST',headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify(data)});}
@@ -28,7 +28,7 @@ let ready=false,offset=null,searchTimer,version=0;
 function openForUse(value){ready=value;['cmMarketFields','cmMemberFields','cmReceiptFields'].forEach(x=>$(x).disabled=!value);if(!value){status('cmMarketStatus','The marketplace database is being activated. No business listings are available yet.');status('cmMarketFormStatus','Business submissions are temporarily closed until the secure database is activated.');status('cmMemberStatus','Membership submissions are temporarily closed until the secure database is activated.');}else{status('cmMarketFormStatus','Ready to accept business portfolios.');status('cmMemberStatus','Membership registration is available.');}}
 function productFields(){
  const container=$('cmProductFields');if(container.children.length>=MAX_PRODUCTS)return;
- const p=node('section',undefined,'cm-product-fields');p.innerHTML='<div class="cm-row"><h3>Product details</h3><button type="button" class="btn cm-remove">Remove</button></div><div class="cm-fields"><label class="cm-field full">Product or service name *<input name="name" maxlength="100" required></label><label class="cm-field">Category<select name="category"><option value="Other">Other / not sure</option></select></label><label class="cm-field">Delivery or collection<select name="fulfillment"><option>Both</option><option>Pickup</option><option>Delivery</option><option>Ask seller</option></select></label><label class="cm-field">Price (optional)<input type="number" name="price" min="0" max="999999999" step="0.01" placeholder="Leave blank to ask seller"></label><label class="cm-field">Currency<select name="currency"><option value="">Choose currency</option></select></label><label class="cm-field full">Description (optional)<textarea name="description" maxlength="800" placeholder="Tell customers about this product or service"></textarea></label><label class="cm-field">Product photo 1 (optional)<input name="photo1" type="file" accept="image/*"></label><label class="cm-field">Product photo 2 (optional)<input name="photo2" type="file" accept="image/*"></label><label class="cm-field">Short video (optional, up to 4 MB)<input name="video" type="file" accept="video/mp4,video/webm"></label><label class="cm-field">Or YouTube video link<input name="youtube" type="text" inputmode="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=…"></label></div>';
+ const p=node('section',undefined,'cm-product-fields');p.innerHTML='<div class="cm-row"><h3>Product details</h3><button type="button" class="btn cm-remove">Remove</button></div><div class="cm-fields"><label class="cm-field full">Product or service name (optional)<input name="name" maxlength="100" placeholder="e.g. Children’s clothing"></label><label class="cm-field">Category<select name="category"><option value="Other">Other / not sure</option></select></label><label class="cm-field">Delivery or collection<select name="fulfillment"><option>Both</option><option>Pickup</option><option>Delivery</option><option>Ask seller</option></select></label><label class="cm-field">Price (optional)<input type="number" name="price" min="0" max="999999999" step="0.01" placeholder="Leave blank to ask seller"></label><label class="cm-field">Currency<select name="currency"><option value="">Choose currency</option></select></label><label class="cm-field full">Description (optional)<textarea name="description" maxlength="800" placeholder="Tell customers about this product or service"></textarea></label><label class="cm-field">Product photo 1 (optional)<input name="photo1" type="file" accept="image/*"></label><label class="cm-field">Product photo 2 (optional)<input name="photo2" type="file" accept="image/*"></label><label class="cm-field">Product video (optional)<input name="video" type="file" accept="video/*,.mp4,.mov,.webm"><small class="cm-help">Choose a video from your phone. Uploads run separately after registration.</small></label><label class="cm-field">YouTube video link (optional; works for larger videos)<input name="youtube" type="text" inputmode="url" maxlength="500" placeholder="https://www.youtube.com/watch?v=…"></label></div>';
  addOptions(p.querySelector('select[name=category]'),cats.filter(x=>x!=='Other').map(x=>[x,x]));const primaryCurrencies=['NGN','USD','GBP','EUR','CAD','SAR','AED','GHS','KES','ZAR','INR','PKR','MYR','IDR','AUD','CHF','JPY','EGP','XOF','XAF','QAR','KWD','MAD','TRY','SGD','SEK','NOK','DKK','NZD','BRL'];const curr=[...new Set([...primaryCurrencies,...(Intl.supportedValuesOf?Intl.supportedValuesOf('currency'):[])])];addOptions(p.querySelector('select[name=currency]'),curr.map(x=>[x,x]));
  p.querySelector('.cm-remove').addEventListener('click',()=>{if(container.children.length>1){p.remove();renumber();}});container.append(p);renumber();
 }
@@ -45,7 +45,7 @@ const mediaUrl=id=>API+'media/'+id;
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 function renderPortfolio(p){
  const business=node('article',undefined,'cm-business'),head=node('div',undefined,'cm-biz-head'),body=node('div',undefined,'cm-biz-body');
- head.append(node('h3',p.business),node('div',[region(p.country),p.city].filter(Boolean).join(' · '),'cm-location'));if(p.owner)head.append(node('p','Owner / representative: '+p.owner,'cm-shop-owner'));
+ head.append(node('h3',p.business),node('div',[p.country?region(p.country):'',p.city].filter(Boolean).join(' · '),'cm-location'));if(p.owner)head.append(node('p','Owner / representative: '+p.owner,'cm-shop-owner'));
  if(p.about)body.append(node('p',p.about));
  if(p.address)body.append(node('p','Shop: '+p.address,'cm-help'));
  const list=node('div',undefined,'cm-products');
@@ -59,7 +59,7 @@ function renderPortfolio(p){
   }
   list.append(c);
  }
- body.append(list);safeContact(body,p);business.append(head,body);return business;
+ if(list.children.length)body.append(list);else body.append(node('p','Product catalogue coming soon.','cm-help'));safeContact(body,p);business.append(head,body);return business;
 }
 function closeShop(scroll=false){
  $('cmShop').hidden=true;$('cmShopContent').replaceChildren();$('cmDirectoryList').hidden=false;
@@ -71,9 +71,9 @@ function renderShopListing(p){
  const thumb=products.flatMap(x=>x.photos||[]).find(validId);
  if(thumb){const img=node('img',undefined,'cm-shop-thumb');img.src=mediaUrl(thumb);img.alt=p.business;img.loading='lazy';card.append(img);}
  else card.append(node('div',(p.business||'Shop').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(),'cm-shop-placeholder'));
- card.append(node('h3',p.business),node('p',[region(p.country),p.city].filter(Boolean).join(' · '),'cm-shop-location'));
+ card.append(node('h3',p.business),node('p',[p.country?region(p.country):'',p.city].filter(Boolean).join(' · '),'cm-shop-location'));
  if(p.owner)card.append(node('p',p.owner,'cm-shop-owner'));
- card.append(node('span',products.length+' product'+(products.length===1?'':'s')+' / services','cm-tag'));
+ if(products.length)card.append(node('span',products.length+' product'+(products.length===1?'':'s')+' / services','cm-tag'));else card.append(node('span','Business profile','cm-tag'));
  if(p.about)card.append(node('p',p.about.length>120?p.about.slice(0,117)+'…':p.about));
  const open=node('button','View '+p.business,'btn dark');open.type='button';open.addEventListener('click',()=>showShop(p));card.append(open);
  return card;
@@ -106,32 +106,77 @@ async function compress(file){
 let submission=null,submitting=false;
 const newSubmission=()=>({submissionId:Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''),submissionKey:Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('')});
 const marketForm=$('cmMarketForm');
-marketForm.addEventListener('invalid',event=>{const label=event.target.closest('label')?.textContent.trim()||'required field';status('cmSubmitStatus','Please complete or correct: '+label+'.',true);event.target.classList.add('cm-invalid');},true);
+let skipMedia=false;
+const mediaStatus=(message,done,total)=>{status('cmUploadStatus',message);$('cmUploadProgress').hidden=!total;$('cmUploadProgress').max=total||1;$('cmUploadProgress').value=done||0;};
+$('cmSkipMedia').addEventListener('click',()=>{skipMedia=true;$('cmSkipMedia').disabled=true;mediaStatus('Finishing the current upload part, then skipping remaining optional media.');});
+function videoMime(file){const t=file.type.toLowerCase(),ext=file.name.split('.').pop().toLowerCase();if(['video/mp4','video/webm','video/quicktime'].includes(t))return t;return ({mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm'})[ext]||'';}
+function normalizedYoutube(value){const s=value.trim();if(!s)return '';try{const u=new URL(/^https?:\/\//i.test(s)?s:'https://'+s),host=u.hostname;const id=host==='youtu.be'?u.pathname.slice(1):['youtube.com','www.youtube.com','m.youtube.com'].includes(host)?(u.searchParams.get('v')||u.pathname.match(/^\/(?:shorts|embed)\/([\w-]{11})$/)?.[1]):'';if(!id||!/^[-\w]{11}$/.test(id))return '';return 'https://www.youtube.com/watch?v='+id;}catch{return '';}}
+async function withRetry(task,retries=2){for(let i=0;;i++){try{return await task();}catch(err){if(i>=retries||skipMedia||!(err.status===undefined||err.status===429||err.status>=500))throw err;await new Promise(resolve=>setTimeout(resolve,600*(i+1)));}}}
+async function sendMedia(entry,receipt,label){
+ const file=entry.file,mediaId=newSubmission().submissionId,mime=entry.slot==='video'?videoMime(file):file.type;
+ if(!mime)throw new Error('Unsupported file format. Choose MP4, MOV, WebM or a YouTube link.');
+ if(entry.slot==='video'&&file.size>MAX_DIRECT_VIDEO)throw new Error('The direct video upload limit is 100 MB on the free hosting plan. Use a YouTube link for larger videos.');
+ const headers={'X-Portfolio-Receipt':receipt};let complete=false;
+ try{
+  const begin=await withRetry(()=>request('upload/begin',{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({id:mediaId,product:entry.product,slot:entry.slot,size:file.size,mime})}),1);
+  if(begin.done)return;
+  const chunk=begin.chunk;if(!Number.isInteger(chunk)||chunk<=0)throw new Error('Upload could not start.');
+  const total=Math.ceil(file.size/chunk);
+  for(let pos=0;pos<total;pos++){
+   if(skipMedia)throw new Error('Skipped at your request.');
+   const part=file.slice(pos*chunk,Math.min(file.size,(pos+1)*chunk));
+   mediaStatus(label+' — '+Math.round(pos/total*100)+'% uploaded',pos,total);
+   await withRetry(()=>request('upload/chunk/'+mediaId+'/'+pos,{method:'POST',headers:{...headers,'Content-Type':'application/octet-stream'},body:part}));
+  }
+  await withRetry(()=>request('upload/finish/'+mediaId,{method:'POST',headers}),1);complete=true;
+  mediaStatus(label+' — uploaded successfully',total,total);
+ }finally{if(!complete){try{await request('upload/cancel/'+mediaId,{method:'POST',headers});}catch{}}}
+}
+
+marketForm.addEventListener('invalid',event=>{const details=event.target.closest('details');if(details)details.open=true;const label=event.target.closest('label')?.textContent.trim()||'required field';status('cmSubmitStatus','Please complete or correct: '+label+'.',true);event.target.classList.add('cm-invalid');},true);
 marketForm.addEventListener('input',event=>event.target.classList.remove('cm-invalid'));
 function formValues(form,names){const data=new FormData(form);const obj={};for(const name of names)obj[name]=String(data.get(name)||'');obj.adult=data.get('adult')==='on';obj.consent=data.get('consent')==='on';return obj;}
 $('cmMarketForm').addEventListener('submit',async event=>{
- event.preventDefault();if(!ready||submitting)return;const form=event.currentTarget;submitting=true;setBusy(form,true);$('cmSubmitPortfolio').textContent='Sending your business…';marketFeedback('Preparing your registration and media. Please keep this page open.');
+ event.preventDefault();if(!ready||submitting)return;const form=event.currentTarget;
+ submitting=true;skipMedia=false;setBusy(form,true);$('cmSubmitPortfolio').textContent='Registering your business…';marketFeedback('Saving your business details first. Photos and videos are optional.');
  try{
- const p=formValues(form,['business','owner','email','country','city','address','publicEmail','whatsapp','about','website']);if(new FormData(form).get('sameEmail')==='on'&&!p.publicEmail)p.publicEmail=p.email;p.products=[];if(!p.publicEmail&&!p.whatsapp)throw new Error('Choose a public business contact: WhatsApp, business email, or tick the option to display your registration email.');
- const multipart=new FormData();let size=0,files=0;
+ const p=formValues(form,['business','owner','email','country','city','address','publicEmail','whatsapp','about','website']);if(new FormData(form).get('sameEmail')==='on'&&!p.publicEmail)p.publicEmail=p.email;
+ p.adult=p.consent;p.products=[];const uploads=[],warnings=[];
  const blocks=[...$('cmProductFields').children];
  for(let i=0;i<blocks.length;i++){
-  const block=blocks[i],item={};for(const key of ['name','category','fulfillment','price','currency','description','youtube'])item[key]=block.querySelector('[name="'+key+'"]').value;
-  const video=block.querySelector('[name=video]').files[0];
-  for(let j=0;j<2;j++){const f=block.querySelector('[name=photo'+(j+1)+']').files[0];if(f){const img=await compress(f);size+=img.size;files++;multipart.append('photo-'+i+'-'+j,img);}}
-  if(video){if(video.size>4*1024*1024)throw new Error('Choose a short video under 4 MB, or add a YouTube link.');if(!['video/mp4','video/webm'].includes(video.type))throw new Error('Use MP4 or WebM video.');if(item.youtube)throw new Error('Choose either an uploaded video or a YouTube link.');size+=video.size;files++;multipart.append('video-'+i,video);}
-  if(!item.price)item.currency='';if(item.price&&!item.currency)throw new Error('Choose the currency for product '+(i+1)+' or leave its price blank.');
-  if(item.youtube&&!/^https?:\/\//i.test(item.youtube))item.youtube='https://'+item.youtube;
+  const block=blocks[i],item={};for(const key of ['name','category','fulfillment','price','currency','description','youtube'])item[key]=block.querySelector('[name="'+key+'"]').value.trim();
+  const video=block.querySelector('[name=video]').files[0],photos=[block.querySelector('[name=photo1]').files[0],block.querySelector('[name=photo2]').files[0]];
+  if(!item.name&&!item.description&&!item.price&&!item.youtube&&!video&&!photos.some(Boolean)&&item.category==='Other')continue;
+  const idx=p.products.length;item.name=item.name||'Product '+(idx+1);if(!item.price)item.currency='';
+  if(item.price&&!item.currency){warnings.push(item.name+': price not shown because no currency was selected.');item.price='';}
+  if(item.youtube){const link=normalizedYoutube(item.youtube);if(!link)warnings.push(item.name+': the video link was not recognised.');item.youtube=link;}
   p.products.push(item);
+  photos.forEach((file,j)=>{if(file)uploads.push({file,product:idx,slot:'photo'+(j+1),label:item.name+' photo '+(j+1)});});
+  if(video){if(item.youtube)warnings.push(item.name+': using the YouTube video link instead of the uploaded video.');else uploads.push({file:video,product:idx,slot:'video',label:item.name+' video'});}
  }
- if(files>16)throw new Error('Choose up to 16 uploaded files per business. You can use YouTube links for additional videos.');
- if(size>6*1024*1024)throw new Error('Total uploaded media must be 6 MB or less.');
- submission??=newSubmission();Object.assign(p,submission);multipart.append('portfolio',JSON.stringify(p));marketFeedback('Uploading your business registration…');const result=await request('market',{method:'POST',body:multipart});
- $('cmSuccessMessage').textContent=result.state==='pending'?'Your application has been sent to the foundation. Once approved, your business will appear in the public directory. You do not need to do anything else.':'Your registration is already on file. Current status: '+result.state+'. No further submission is needed.';$('cmCode').textContent=result.receipt;$('cmPortfolioReceipt').hidden=false;form.hidden=true;form.reset();$('cmProductFields').replaceChildren();productFields();submission=null;marketFeedback('');$('cmPortfolioReceipt').focus({preventScroll:true});$('cmPortfolioReceipt').scrollIntoView({block:'center',behavior:'smooth'});
- }catch(err){marketFeedback(err.message,true);}finally{submitting=false;setBusy(form,false);$('cmSubmitPortfolio').textContent='Submit business registration';renumber();}
+ submission??=newSubmission();Object.assign(p,submission);const multipart=new FormData();multipart.append('portfolio',JSON.stringify(p));
+ const result=await request('market',{method:'POST',body:multipart});
+ $('cmSuccessMessage').textContent=result.state==='pending'?'Your business has been saved for foundation review. No code or media is required to complete registration.':'Your business is already registered. Current status: '+result.state+'.';
+ $('cmCode').textContent=result.receipt;$('cmPortfolioReceipt').hidden=false;form.hidden=true;marketFeedback('');
+ $('cmRegisterAnother').disabled=true;$('cmPortfolioReceipt').focus({preventScroll:true});$('cmPortfolioReceipt').scrollIntoView({block:'center',behavior:'smooth'});
+ $('cmSkipMedia').hidden=!uploads.length||result.state!=='pending';$('cmSkipMedia').disabled=false;$('cmUploadProgress').hidden=true;
+ if(result.state==='pending'){
+  for(let i=0;i<uploads.length;i++){
+   if(skipMedia){warnings.push('Remaining optional media skipped.');break;}
+   const entry=uploads[i],label='File '+(i+1)+' of '+uploads.length+' · '+entry.label;
+   try{mediaStatus('Preparing '+label);if(entry.slot!=='video')entry.file=await compress(entry.file);if(!entry.file)throw new Error('Empty file.');await sendMedia(entry,result.receipt,label);}
+   catch(err){warnings.push(entry.label+': '+err.message);}
+  }
+ }
+ $('cmSkipMedia').hidden=true;$('cmUploadProgress').hidden=true;
+ if(warnings.length){mediaStatus('Registration successful. Optional media/details not added: '+warnings.join(' • ')+' Your business is still registered. Contact the foundation if you want to add them later.');}
+ else mediaStatus(uploads.length&&result.state==='pending'?'Registration and selected media saved successfully.':'Registration complete. You can close this page.');
+ form.reset();$('cmProductFields').replaceChildren();productFields();submission=null;
+ }catch(err){marketFeedback(err.message,true);}
+ finally{submitting=false;setBusy(form,false);$('cmRegisterAnother').disabled=false;$('cmSkipMedia').hidden=true;$('cmSubmitPortfolio').textContent='Submit business registration';renumber();}
 });
 $('cmCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('cmCode').textContent);status('cmCopyStatus','Private management code copied.');}catch{status('cmCopyStatus','Select and copy the private management code shown above.');}});
-$('cmRegisterAnother').addEventListener('click',()=>{$('cmPortfolioReceipt').hidden=true;$('cmCode').textContent='';$('cmCopyStatus').textContent='';marketForm.hidden=false;$('marketRegister').scrollIntoView({block:'start',behavior:'smooth'});marketForm.querySelector('[name=business]').focus({preventScroll:true});});
+$('cmRegisterAnother').addEventListener('click',()=>{$('cmPortfolioReceipt').hidden=true;$('cmCode').textContent='';$('cmCopyStatus').textContent='';$('cmUploadStatus').textContent='';$('cmUploadProgress').hidden=true;marketForm.hidden=false;marketForm.querySelectorAll('details').forEach(d=>d.open=false);$('marketRegister').scrollIntoView({block:'start',behavior:'smooth'});marketForm.querySelector('[name=business]').focus({preventScroll:true});});
 $('cmMemberForm').addEventListener('submit',async event=>{event.preventDefault();if(!ready)return;const form=event.currentTarget;setBusy(form,true);status('cmMemberStatus','Submitting registration…');try{const result=await post('members',formValues(form,['name','email','country','city','joinedYear','language','interests','suggestion','website']));status('cmMemberStatus','Registration received. Reference: '+result.id+'. Thank you for sharing your suggestions.');form.reset();}catch(err){status('cmMemberStatus',err.message,true);}finally{setBusy(form,false);}});
 $('cmReceiptForm').addEventListener('submit',async event=>{event.preventDefault();if(!ready)return;try{const result=await post('receipt',{receipt:new FormData(event.currentTarget).get('receipt')});status('cmReceiptStatus','Portfolio status: '+result.state+'.');}catch(err){status('cmReceiptStatus',err.message,true);}});
 $('cmWithdraw').addEventListener('click',async()=>{if(!ready||!$('cmReceiptForm').reportValidity()||!confirm('Withdraw this business portfolio and remove its media from the market?'))return;try{const result=await post('withdraw',{receipt:new FormData($('cmReceiptForm')).get('receipt')});status('cmReceiptStatus','Portfolio status: '+result.state+'.');listMarket();}catch(err){status('cmReceiptStatus',err.message,true);}});
