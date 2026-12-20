@@ -27,3 +27,7 @@ If configuration is absent, the forms explicitly display that submissions are cl
 ## Local tests
 
 Run `npm test` on Node 22.13+ (includes the sqlite-based D1 adapter tests). Tests exercise missing bindings, configuration, private data, origin checks, approval, filtering, image/video access, byte ranges, removal and rate limits. They do not replace Cloudflare runtime/live tests.
+
+## Simplified market registration and business directory
+
+No verification code or email is needed to submit a business. Successful registration displays an optional private management code for later status checks or withdrawal. Business names and optionally consented public representative names appear only after approval. The administrator can search and refresh pending/approved registrations. A shop expands into its complete product catalogue. Up to 12 products; images and videos are optional, with 16 uploaded files and 6 MB total media limit. Retry references prevent duplicate registrations when a connection fails after saving. Existing D1 records and bindings are preserved.

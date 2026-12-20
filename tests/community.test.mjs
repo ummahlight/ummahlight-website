@@ -75,3 +75,23 @@ test('registration limits and private moderation',async()=>{
  assert.deepEqual((await (await call('market',{},fresh)).json()).portfolios,[]);
  assert.equal((await (await call('admin/queue',{admin:true},fresh)).json()).pending.length,0);
 });
+test('simple registration requires no code or media, retry is safe, named shops are private until approval',async()=>{
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
+ const values={business:'Kids Palace QA (synthetic)',owner:'Shop Representative QA',email:'private-qa@example.invalid',country:'NG',city:'',address:'',publicEmail:'contact-qa@example.invalid',whatsapp:'',about:'Children’s products',adult:true,consent:true,website:'',submissionId:'a'.repeat(32),submissionKey:'b'.repeat(64),products:Array.from({length:12},(_,i)=>({name:'Product '+(i+1),description:'',category:'Other',price:'',currency:'',fulfillment:'Both',youtube:''}))};
+ const submit=(overrides={})=>{const form=new FormData();form.set('portfolio',JSON.stringify({...values,...overrides}));return call('market',{method:'POST',body:form},fresh)};
+ for(let i=0;i<4;i++)assert.equal((await submit({publicEmail:''})).status,400);
+ const received=await submit();assert.equal(received.status,201);const listing=await received.json();assert.equal(listing.state,'pending');
+ const duplicate=await submit();assert.equal(duplicate.status,200);assert.deepEqual(await duplicate.json(),listing);
+ assert.equal((await submit({submissionKey:'c'.repeat(64)})).status,409);
+ const pending=await (await call('admin/queue?q=kids',{admin:true},fresh)).json();
+ assert.equal(pending.counts.pending,1);assert.equal(pending.pending[0].payload.owner,values.owner);assert.equal(pending.pending[0].payload.products.length,12);
+ assert.equal((await (await call('market?q=kids',{},fresh)).json()).total,0);
+ assert.equal((await call('admin/moderate',{method:'POST',admin:true,data:{id:listing.id,state:'approved'}},fresh)).status,200);
+ const directory=await (await call('market?q=kids',{},fresh)).json();assert.equal(directory.total,1);assert.equal(directory.portfolios[0].business,values.business);assert.equal(directory.portfolios[0].products.length,12);
+ assert.ok(!JSON.stringify(directory).includes(values.email));assert.ok(!JSON.stringify(directory).includes(values.submissionKey));
+ const approved=await (await call('admin/queue?q=representative',{admin:true},fresh)).json();
+ assert.equal(approved.counts.published,1);assert.equal(approved.published[0].email,values.email);assert.equal(approved.published[0].owner,values.owner);
+ const done=await (await call('withdraw',{method:'POST',data:{receipt:listing.receipt}},fresh)).json();assert.equal(done.state,'withdrawn');
+ assert.equal((await (await call('market',{},fresh)).json()).total,0);
+});

@@ -2,6 +2,7 @@
 const MAX_BODY = 7 * 1024 * 1024;
 const MAX_IMAGE = 500 * 1024;
 const MAX_VIDEO = 4 * 1024 * 1024;
+const MAX_PRODUCTS=12,MAX_FILES=16;
 const CHUNK = 512 * 1024;
 const CATEGORIES = ['Food & groceries','Fashion & modest wear','Books & education','Health & beauty','Home & lifestyle','Agriculture & livestock','Technology & services','Skills & tutoring','Other'];
 const SCHEMA = [
@@ -88,34 +89,40 @@ function parseProduct(p){
   requireValue(!price||(/^\d{1,9}(?:\.\d{1,2})?$/.test(price)&&/^[A-Z]{3}$/.test(currency)),'Use a valid price and currency or leave both blank.');
   const category=field(p.category,'Category',60);requireValue(CATEGORIES.includes(category),'Choose a valid category.');
   const fulfillment=field(p.fulfillment,'Fulfilment',30);requireValue(['Pickup','Delivery','Both','Ask seller'].includes(fulfillment),'Choose a fulfilment option.');
-  return {name:field(p.name,'Product name',100),description:field(p.description,'Product description',800),category,price,currency:price?currency:'',fulfillment,youtube:youtube(p.youtube),photos:[],video:null};
+  return {name:field(p.name,'Product name',100),description:field(p.description,'Product description',800,false),category,price,currency:price?currency:'',fulfillment,youtube:youtube(p.youtube),photos:[],video:null};
 }
-async function submitMarket(request,db){
+async function submitMarket(request,db,env){
   requireValue((request.headers.get('content-type')||'').startsWith('multipart/form-data'), 'Form submission required.',415);
   const raw=await bytes(request,MAX_BODY);
   let form,body;try{form=await new Response(raw,{headers:{'Content-Type':request.headers.get('content-type')}}).formData();body=JSON.parse(form.get('portfolio'));}catch{throw new Fault(400,'Invalid portfolio form.');}
   requireValue(body&&typeof body==='object'&&body.consent===true&&body.adult===true&&!body.website,'Confirm public listing consent and adult eligibility.');
-  requireValue(Array.isArray(body.products)&&body.products.length>=1&&body.products.length<=3,'Add one to three products.');
+  requireValue(Array.isArray(body.products)&&body.products.length>=1&&body.products.length<=MAX_PRODUCTS,'Add one to twelve products.');
   const privateEmail=email(body.email,'Private email');
   const publicEmail=email(body.publicEmail,'Public business email',false);
   const whatsapp=field(body.whatsapp,'Public WhatsApp number',20,false).replace(/[\s()+-]/g,'');
   requireValue(!whatsapp||/^\d{7,15}$/.test(whatsapp),'Use a valid international WhatsApp number.');
   requireValue(publicEmail||whatsapp,'Provide at least one public business contact.');
-  const payload={business:field(body.business,'Business name',100),country:country(body.country),city:field(body.city,'City or region',100),address:field(body.address,'Public business address',200,false),about:field(body.about,'About your business',600,false),publicEmail,whatsapp,products:body.products.map(parseProduct)};
-  const id=random(),receipt=random(32),created=new Date().toISOString(),hash=await digest(receipt),statements=[];
-  let total=0;
+  const payload={business:field(body.business,'Business name',100),country:country(body.country),owner:field(body.owner,'Public owner name',120,false),city:field(body.city,'City or region',100,false),address:field(body.address,'Public business address',200,false),about:field(body.about,'About your business',600,false),publicEmail,whatsapp,products:body.products.map(parseProduct)};
+  const retry=body.submissionId!==undefined||body.submissionKey!==undefined;
+  requireValue(!retry||(/^[a-f0-9]{32}$/.test(body.submissionId||'')&&/^[a-f0-9]{64}$/.test(body.submissionKey||'')),'Invalid registration request. Reload and try again.');
+  const id=retry?body.submissionId:random(),receipt=retry?body.submissionKey:random(32),created=new Date().toISOString(),hash=await digest(receipt),statements=[];
+  const prior=async()=>{const existing=await first(db,'SELECT id,state,receipt_hash FROM market_portfolios WHERE id=?',id);if(!existing)return null;requireValue(existing.receipt_hash===hash,'Registration reference conflict. Reload and try again.',409);return json({id,receipt:id+'.'+receipt,state:existing.state},200);};
+  if(retry){const response=await prior();if(response)return response;}
+  let total=0,files=0;
   for(let i=0;i<payload.products.length;i++){
     const product=payload.products[i];
     for(let j=0;j<2;j++){
       const m=await upload(form.get('photo-'+i+'-'+j),'image',id,statements,db);
-      if(m){total+=m.size;product.photos.push(m.id);}
+      if(m){total+=m.size;files++;product.photos.push(m.id);}
     }
     const v=await upload(form.get('video-'+i),'video',id,statements,db);
-    if(v){requireValue(!product.youtube,'Choose an uploaded video or YouTube link, not both.');total+=v.size;product.video=v.id;}
-    requireValue(product.photos.length||product.video||product.youtube,'Add a photograph or video for each product.');
+    if(v){requireValue(!product.youtube,'Choose an uploaded video or YouTube link, not both.');total+=v.size;files++;product.video=v.id;}
   }
   requireValue(total<=6*1024*1024,'Total media must be 6 MB or less.',413);
-  await db.batch([stmt(db,'INSERT INTO market_portfolios(id,created,state,email,payload,receipt_hash) VALUES(?,?,?,?,?,?)',id,created,'pending',privateEmail,JSON.stringify(payload),hash),...statements]);
+  requireValue(files<=MAX_FILES,'Choose up to 16 uploaded files per business, or use video links.',413);
+  await rate(db,request,env,'market-valid',15);
+  try{await db.batch([stmt(db,'INSERT INTO market_portfolios(id,created,state,email,payload,receipt_hash) VALUES(?,?,?,?,?,?)',id,created,'pending',privateEmail,JSON.stringify(payload),hash),...statements]);}
+  catch(err){if(retry){const response=await prior();if(response)return response;}throw err;}
   return json({id,receipt: id+'.'+receipt,state:'pending'},201);
 }
 async function submitMember(request,db){
@@ -171,8 +178,12 @@ export async function onRequest({request,env}){
       requireValue(await admin(request,env),'Administrator access required.',401);
       if(path==='admin/setup'&&method==='POST'){await db.batch(SCHEMA.map(s=>db.prepare(s)));return json({ready:true});}
       if(path==='admin/queue'&&method==='GET'){
-        const pending=await all(db,"SELECT id, created, email, payload FROM market_portfolios WHERE state='pending' ORDER BY created LIMIT 100");
-        return json({pending:pending.map(p=>({...p,payload:JSON.parse(p.payload)})),published:await all(db,"SELECT id,created,json_extract(payload,'$.business') AS business FROM market_portfolios WHERE state='approved' ORDER BY created DESC LIMIT 100"),members:await all(db,'SELECT id,created,name,email,country,city,joined_year,language,interests,suggestion FROM community_members ORDER BY created DESC LIMIT 100')});
+        const url=new URL(request.url),offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get('offset')||'0',10)||0)),search=field(url.searchParams.get('q'),'Search',100,false).toLowerCase();
+        const filter=search?" AND (instr(lower(coalesce(json_extract(payload,'$.business'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.owner'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.city'),'')),?)>0)":"",params=search?[search,search,search]:[];
+        const pending=await all(db,"SELECT id,created,email,payload FROM market_portfolios WHERE state='pending'"+filter+" ORDER BY created,id LIMIT 51 OFFSET ?",...params,offset);
+        const published=await all(db,"SELECT id,created,email,json_extract(payload,'$.business') AS business,json_extract(payload,'$.owner') AS owner,json_extract(payload,'$.country') AS country,json_extract(payload,'$.city') AS city FROM market_portfolios WHERE state='approved'"+filter+" ORDER BY created DESC,id LIMIT 51 OFFSET ?",...params,offset);
+        const counts={pending:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='pending'"+filter,...params)).total,published:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='approved'"+filter,...params)).total};
+        return json({pending:pending.slice(0,50).map(p=>({...p,payload:JSON.parse(p.payload)})),published:published.slice(0,50),counts,next:pending.length>50||published.length>50,members:await all(db,'SELECT id,created,name,email,country,city,joined_year,language,interests,suggestion FROM community_members ORDER BY created DESC LIMIT 100')});
       }
       if(path==='admin/moderate'&&method==='POST'){
         const p=await readJson(request);requireValue(/^[a-f0-9]{32}$/.test(p?.id||'')&&['approved','rejected'].includes(p.state),'Invalid moderation action.');
@@ -195,13 +206,14 @@ export async function onRequest({request,env}){
       if(location){requireValue(/^[A-Z]{2}$/.test(location),'Invalid country.');conditions.push("json_extract(payload,'$.country')=?");params.push(location);}
       if(category){requireValue(CATEGORIES.includes(category),'Invalid category.');conditions.push("EXISTS(SELECT 1 FROM json_each(payload,'$.products') WHERE json_extract(value,'$.category')=?)");params.push(category);}
       if(search){conditions.push("instr(lower(payload),?)>0");params.push(search);}
+      const total=(await first(db,'SELECT COUNT(*) AS total FROM market_portfolios WHERE '+conditions.join(' AND '),...params)).total;
       params.push(offset);
       const rows=await all(db,"SELECT id,created,payload FROM market_portfolios WHERE "+conditions.join(' AND ')+" ORDER BY created DESC LIMIT 26 OFFSET ?",...params);
-      return json({portfolios:rows.slice(0,25).map(r=>({id:r.id,created:r.created,...JSON.parse(r.payload)})),next:rows.length>25?offset+25:null});
+      return json({portfolios:rows.slice(0,25).map(r=>({id:r.id,created:r.created,...JSON.parse(r.payload)})),next:rows.length>25?offset+25:null,total});
     }
     if(path.startsWith('media/')&&method==='GET')return await getMedia(request,db,env,path.slice(6));
     if(path==='members'&&method==='POST'){await rate(db,request,env,'member',5);return await submitMember(request,db);}
-    if(path==='market'&&method==='POST'){await rate(db,request,env,'market',3);return await submitMarket(request,db);}
+    if(path==='market'&&method==='POST'){await rate(db,request,env,'market-attempt',50);return await submitMarket(request,db,env);}
     if((path==='receipt'||path==='withdraw')&&method==='POST'){await rate(db,request,env,'receipt',20);return await receipt(request,db,path==='withdraw');}
     return json({error:'Not found.'},404);
   }catch(err){if(err instanceof Fault)return json({error:err.message},err.status);console.error('community request failed',path,err?.name);return json({error:'The community service could not complete that request. Please try again later.'},503);}
