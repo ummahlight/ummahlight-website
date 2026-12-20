@@ -135,3 +135,28 @@ test('name-only registration and large optional video saved separately; streamed
  assert.equal((await call('withdraw',{method:'POST',data:{receipt:next.receipt}},fresh)).status,200);
 
 });
+
+test('consented immediate publication, category-only discovery, profile details and older seller opt-in',async()=>{
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
+ const submit=async overrides=>{const form=new FormData();form.set('portfolio',JSON.stringify({business:'Synthetic fashion directory QA',category:'Fashion & modest wear',country:'NG',city:'Test city',email:'private-qa@example.invalid',publicEmail:'public-qa@example.invalid',phone:'+234 8012345678',whatsapp:'+234 8012345678',adult:true,consent:true,products:[],...overrides}));return call('market',{method:'POST',body:form},fresh);};
+ const newListing=await (await submit({publishNow:true})).json();assert.equal(newListing.state,'approved');
+ const category=await (await call('market?category=Fashion%20%26%20modest%20wear',{},fresh)).json();assert.equal(category.total,1);assert.equal(category.portfolios[0].id,newListing.id);
+ assert.equal((await (await call('market?category=Food%20%26%20groceries',{},fresh)).json()).total,0);
+ const detail=await (await call('market/'+newListing.id,{},fresh)).json();assert.equal(detail.portfolio.business,'Synthetic fashion directory QA');assert.equal(detail.portfolio.phone,'2348012345678');assert.equal(detail.portfolio.publicEmail,'public-qa@example.invalid');assert.equal(detail.portfolio.country,'NG');assert.ok(!JSON.stringify(detail).includes('private-qa@example.invalid'));assert.ok(!JSON.stringify(detail).includes(newListing.receipt));
+ const older=await (await submit({business:'Legacy fashion QA',publishNow:false,products:[{name:'Test clothing',description:'',category:'Fashion & modest wear',price:'',currency:'',fulfillment:'Both',youtube:''}]})).json();assert.equal(older.state,'pending');
+ assert.equal((await call('market/'+older.id,{},fresh)).status,404);
+ assert.equal((await call('publish',{method:'POST',data:{receipt:older.receipt,consent:false}},fresh)).status,400);
+ assert.equal((await call('publish',{method:'POST',data:{receipt:older.receipt,consent:true}},fresh)).status,200);
+ assert.equal((await (await call('market?category=Fashion%20%26%20modest%20wear',{},fresh)).json()).total,2);
+ const mediaID='d'.repeat(32),auth={'X-Portfolio-Receipt':older.receipt},file=new Uint8Array([0,0,0,20,102,116,121,112,105,115,111,109,55,55,55,55]);
+ assert.equal((await call('upload/begin',{method:'POST',headers:auth,data:{id:mediaID,product:0,slot:'video',size:file.length,mime:'video/mp4'}},fresh)).status,201);
+ assert.equal((await call('media/'+mediaID,{},fresh)).status,404);
+ assert.equal((await call('upload/chunk/'+mediaID+'/0',{method:'POST',headers:auth,body:file},fresh)).status,200);
+ assert.equal((await call('upload/finish/'+mediaID,{method:'POST',headers:auth},fresh)).status,200);
+ assert.equal((await call('media/'+mediaID,{},fresh)).status,200);
+ assert.equal((await (await call('market/'+older.id,{},fresh)).json()).portfolio.products[0].video,mediaID);
+ assert.equal((await call('withdraw',{method:'POST',data:{receipt:older.receipt}},fresh)).status,200);
+ assert.equal((await call('market/'+older.id,{},fresh)).status,404);assert.equal((await call('media/'+mediaID,{},fresh)).status,404);
+ assert.equal((await call('withdraw',{method:'POST',data:{receipt:newListing.receipt}},fresh)).status,200);
+});

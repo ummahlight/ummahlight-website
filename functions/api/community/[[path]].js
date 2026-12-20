@@ -104,7 +104,11 @@ async function submitMarket(request,db,env){
   const publicEmail=email(body.publicEmail,'Public business email',false);
   const whatsapp=field(body.whatsapp,'Public WhatsApp number',20,false).replace(/[\s()+-]/g,'');
   requireValue(!whatsapp||/^\d{7,15}$/.test(whatsapp),'Use a valid international WhatsApp number.');
-  const payload={business:field(body.business,'Business name',100),country:body.country?country(body.country):'',owner:field(body.owner,'Public owner name',120,false),city:field(body.city,'City or region',100,false),address:field(body.address,'Public business address',200,false),about:field(body.about,'About your business',600,false),publicEmail,whatsapp,products:body.products.map(parseProduct)};
+  const category=field(body.category,'Business category',60,false);requireValue(!category||CATEGORIES.includes(category),'Choose a valid business category.');
+  const phone=field(body.phone,'Public business phone',20,false).replace(/[\s()+-]/g,'');
+  requireValue(!phone||/^\d{7,15}$/.test(phone),'Use a valid international business phone number.');
+  const selfPublished=body.publishNow===true;
+  const payload={category,phone,selfPublished,business:field(body.business,'Business name',100),country:body.country?country(body.country):'',owner:field(body.owner,'Public owner name',120,false),city:field(body.city,'City or region',100,false),address:field(body.address,'Public business address',200,false),about:field(body.about,'About your business',600,false),publicEmail,whatsapp,products:body.products.map(parseProduct)};
   const retry=body.submissionId!==undefined||body.submissionKey!==undefined;
   requireValue(!retry||(/^[a-f0-9]{32}$/.test(body.submissionId||'')&&/^[a-f0-9]{64}$/.test(body.submissionKey||'')),'Invalid registration request. Reload and try again.');
   const id=retry?body.submissionId:random(),receipt=retry?body.submissionKey:random(32),created=new Date().toISOString(),hash=await digest(receipt),statements=[];
@@ -124,9 +128,9 @@ async function submitMarket(request,db,env){
   requireValue(files<=MAX_FILES,'Choose up to 16 uploaded files per business, or use video links.',413);
   if(total){const reserved=await first(db,'SELECT coalesce(SUM(size),0) AS total FROM market_media');requireValue(reserved.total+total<=MAX_MARKET_MEDIA,'The free media store is currently full; submit without uploads or use a YouTube link.',507);}
   await rate(db,request,env,'market-valid',15);
-  try{await db.batch([stmt(db,'INSERT INTO market_portfolios(id,created,state,email,payload,receipt_hash) VALUES(?,?,?,?,?,?)',id,created,'pending',privateEmail,JSON.stringify(payload),hash),...statements]);}
+  try{await db.batch([stmt(db,'INSERT INTO market_portfolios(id,created,state,email,payload,receipt_hash) VALUES(?,?,?,?,?,?)',id,created,selfPublished?'approved':'pending',privateEmail,JSON.stringify(payload),hash),...statements]);}
   catch(err){if(retry){const response=await prior();if(response)return response;}throw err;}
-  return json({id,receipt: id+'.'+receipt,state:'pending'},201);
+  return json({id,receipt: id+'.'+receipt,state:selfPublished?'approved':'pending'},201);
 }
 async function submitMember(request,db){
   const p=await readJson(request);requireValue(p&&typeof p==='object'&&p.consent===true&&p.adult===true&&!p.website,'Confirm membership privacy consent and adult eligibility.');
@@ -147,6 +151,21 @@ async function receipt(request,db,withdraw){
   }
   return json(row);
 }
+async function publishOwn(request,db){
+  const body=await readJson(request,1000);requireValue(body?.consent===true,'Confirm that your selected business details and media may be published immediately.');
+  const code=typeof body.receipt==='string'?body.receipt:'';
+  requireValue(/^[a-f0-9]{32}\.[a-f0-9]{64}$/.test(code),'Enter your complete private portfolio code.');
+  const [id,key]=code.split('.'),hash=await digest(key);
+  const row=await first(db,'SELECT id,state FROM market_portfolios WHERE id=? AND receipt_hash=?',id,hash);
+  requireValue(row&&['pending','approved'].includes(row.state),'An active portfolio was not found.',404);
+  if(row.state==='approved')return json({id,state:'approved'});
+  await initUploads(db);await purgeOldUploads(db);
+  const result=await run(db,"UPDATE market_portfolios SET state='approved',payload=json_set(payload,'$.selfPublished',json('true')) WHERE id=? AND receipt_hash=? AND state='pending' AND NOT EXISTS(SELECT 1 FROM market_uploads WHERE portfolio_id=?)",id,hash,id);
+  requireValue(result.meta.changes===1,'Media is still uploading or the listing status has changed. Try again shortly.',409);
+  return json({id,state:'approved'});
+}
+const editable=owner=>owner.state==='pending'||(owner.state==='approved'&&owner.payload.selfPublished===true);
+const editableSql="(state='pending' OR (state='approved' AND json_extract(payload,'$.selfPublished')=1))";
 const isId=v=>typeof v==='string'&&/^[a-f0-9]{32}$/.test(v);
 async function seller(request,db){
   const code=request.headers.get('X-Portfolio-Receipt')||'';
@@ -176,7 +195,7 @@ async function purgeOldUploads(db){
 }
 async function beginMedia(request,db,env){
   const owner=await seller(request,db),p=await readJson(request,2000);
-  requireValue(owner.state==='pending','This business is no longer awaiting review. Contact the foundation to add more media.',409);
+  requireValue(editable(owner),'This listing is no longer accepting media. Contact the foundation.',409);
   requireValue(isId(p?.id)&&Number.isInteger(p.product)&&owner.payload.products?.[p.product]&&['photo1','photo2','video'].includes(p.slot),'Invalid product or media selection.');
   const video=p.slot==='video',allowed=video?['video/mp4','video/webm','video/quicktime']:['image/jpeg','image/png','image/webp'];
   requireValue(allowed.includes(p.mime),'Choose a supported photo or MP4, MOV or WebM video.');
@@ -192,7 +211,7 @@ async function beginMedia(request,db,env){
   await rate(db,request,env,'media-begin',60);
   // Reserve bytes atomically. Keep headroom below the free database's maximum size.
   const out=await db.batch([
-    stmt(db,`INSERT INTO market_media(id,portfolio_id,mime,size) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM market_portfolios WHERE id=? AND state='pending') AND (SELECT coalesce(SUM(size),0) FROM market_media) + ? <= ? AND (SELECT coalesce(SUM(size),0) FROM market_media WHERE portfolio_id=?) + ? <= ?`,p.id,owner.id,p.mime,p.size,owner.id,p.size,MAX_MARKET_MEDIA,owner.id,p.size,MAX_BUSINESS_MEDIA),
+    stmt(db,`INSERT INTO market_media(id,portfolio_id,mime,size) SELECT ?,?,?,? WHERE EXISTS(SELECT 1 FROM market_portfolios WHERE id=? AND ${editableSql}) AND (SELECT coalesce(SUM(size),0) FROM market_media) + ? <= ? AND (SELECT coalesce(SUM(size),0) FROM market_media WHERE portfolio_id=?) + ? <= ?`,p.id,owner.id,p.mime,p.size,owner.id,p.size,MAX_MARKET_MEDIA,owner.id,p.size,MAX_BUSINESS_MEDIA),
     stmt(db,'INSERT INTO market_uploads(id,portfolio_id,product_index,slot,created) SELECT ?,?,?,?,? WHERE EXISTS(SELECT 1 FROM market_media WHERE id=? AND portfolio_id=?)',p.id,owner.id,p.product,p.slot,new Date().toISOString(),p.id,owner.id)
   ]);
   requireValue(out[0].meta.changes===1,'Direct-upload storage is temporarily full. Your registration is saved; use a YouTube link for large videos.',507);
@@ -204,7 +223,7 @@ async function getStaged(db,owner,id){
   requireValue(row,'Upload not found or expired.',404);return row;
 }
 async function addChunk(request,db,id,pos){
-  const owner=await seller(request,db);requireValue(owner.state==='pending','Listing is no longer awaiting review.',409);
+  const owner=await seller(request,db);requireValue(editable(owner),'This listing is no longer accepting media.',409);
   const upload=await getStaged(db,owner,id);
   const parts=Math.ceil(upload.size/TRANSFER_PART);
   requireValue(Number.isInteger(pos)&&pos>=0&&pos<parts,'Invalid video part.');
@@ -213,7 +232,7 @@ async function addChunk(request,db,id,pos){
   requireValue(pos!==0||validMediaPrefix(upload.mime,content),'The selected file is not a supported video or photo.');
   // Store 512 KiB rows in a bounded batch; re-sending a transfer part is idempotent.
   const firstPos=pos*(TRANSFER_PART/CHUNK),statements=[];
-  for(let i=0;i<content.length;i+=CHUNK)statements.push(stmt(db,`INSERT INTO market_media_chunks(media_id,pos,data) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM market_uploads u JOIN market_portfolios p ON p.id=u.portfolio_id WHERE u.id=? AND p.state='pending') ON CONFLICT(media_id,pos) DO NOTHING`,id,firstPos+i/CHUNK,content.slice(i,i+CHUNK).buffer,id));
+  for(let i=0;i<content.length;i+=CHUNK)statements.push(stmt(db,`INSERT INTO market_media_chunks(media_id,pos,data) SELECT ?,?,? WHERE EXISTS(SELECT 1 FROM market_uploads u JOIN market_portfolios p ON p.id=u.portfolio_id WHERE u.id=? AND (p.state='pending' OR (p.state='approved' AND json_extract(p.payload,'$.selfPublished')=1))) ON CONFLICT(media_id,pos) DO NOTHING`,id,firstPos+i/CHUNK,content.slice(i,i+CHUNK).buffer,id));
   const results=await db.batch(statements);
   if(results.some(x=>!x.meta.changes)){const saved=await first(db,'SELECT COUNT(*) AS total FROM market_media_chunks WHERE media_id=? AND pos>=? AND pos<?',id,firstPos,firstPos+statements.length);requireValue(saved.total===statements.length,'Upload is no longer available.',409);}
   return json({ok:true,part:pos});
@@ -221,14 +240,14 @@ async function addChunk(request,db,id,pos){
 async function finishMedia(request,db,id){
   const owner=await seller(request,db);
   if(mediaReferenced(owner.payload,id))return json({ok:true,id});
-  requireValue(owner.state==='pending','Listing is no longer awaiting review.',409);
+  requireValue(editable(owner),'This listing is no longer accepting media.',409);
   const upload=await getStaged(db,owner,id);
   const count=await first(db,'SELECT COUNT(*) AS parts,coalesce(SUM(length(data)),0) AS size FROM market_media_chunks WHERE media_id=?',id);
   requireValue(count.parts===Math.ceil(upload.size/CHUNK)&&count.size===upload.size,'The upload is incomplete. Please retry.',409);
   const path='$.products['+upload.product_index+']'+(upload.slot==='video'?'.video':'.photos[#]');
   const expression=upload.slot==='video'?'json_set':'json_insert';
   const results=await db.batch([
-    stmt(db,`UPDATE market_portfolios SET payload=${expression}(payload,?,?) WHERE id=? AND state='pending' AND EXISTS(SELECT 1 FROM market_uploads WHERE id=? AND portfolio_id=?)`,path,id,owner.id,id,owner.id),
+    stmt(db,`UPDATE market_portfolios SET payload=${expression}(payload,?,?) WHERE id=? AND ${editableSql} AND EXISTS(SELECT 1 FROM market_uploads WHERE id=? AND portfolio_id=?)`,path,id,owner.id,id,owner.id),
     stmt(db,'DELETE FROM market_uploads WHERE id=? AND portfolio_id=? AND EXISTS(SELECT 1 FROM market_portfolios WHERE id=? AND instr(payload,?)>0)',id,owner.id,owner.id,id)
   ]);
   requireValue(results[0].meta.changes===1,'The listing was updated during upload. Contact the foundation.',409);
@@ -289,7 +308,7 @@ export async function onRequest({request,env}){
         const url=new URL(request.url),offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get('offset')||'0',10)||0)),search=field(url.searchParams.get('q'),'Search',100,false).toLowerCase();
         const filter=search?" AND (instr(lower(coalesce(json_extract(payload,'$.business'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.owner'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.city'),'')),?)>0)":"",params=search?[search,search,search]:[];
         const pending=await all(db,"SELECT id,created,email,payload FROM market_portfolios WHERE state='pending'"+filter+" ORDER BY created,id LIMIT 51 OFFSET ?",...params,offset);
-        const published=await all(db,"SELECT id,created,email,json_extract(payload,'$.business') AS business,json_extract(payload,'$.owner') AS owner,json_extract(payload,'$.country') AS country,json_extract(payload,'$.city') AS city FROM market_portfolios WHERE state='approved'"+filter+" ORDER BY created DESC,id LIMIT 51 OFFSET ?",...params,offset);
+        const published=await all(db,"SELECT id,created,email,json_extract(payload,'$.business') AS business,json_extract(payload,'$.owner') AS owner,json_extract(payload,'$.country') AS country,json_extract(payload,'$.city') AS city, json_extract(payload,'$.selfPublished') AS selfPublished FROM market_portfolios WHERE state='approved'"+filter+" ORDER BY created DESC,id LIMIT 51 OFFSET ?",...params,offset);
         const counts={pending:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='pending'"+filter,...params)).total,published:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='approved'"+filter,...params)).total};
         return json({pending:pending.slice(0,50).map(p=>({...p,payload:JSON.parse(p.payload)})),published:published.slice(0,50),counts,next:pending.length>50||published.length>50,members:await all(db,'SELECT id,created,name,email,country,city,joined_year,language,interests,suggestion FROM community_members ORDER BY created DESC LIMIT 100')});
       }
@@ -314,13 +333,20 @@ export async function onRequest({request,env}){
       const search=field(url.searchParams.get('q'),'Search',100,false).toLowerCase(), location=field(url.searchParams.get('country'),'Country',2,false), category=field(url.searchParams.get('category'),'Category',60,false);
       const conditions=["state='approved'"],params=[];
       if(location){requireValue(/^[A-Z]{2}$/.test(location),'Invalid country.');conditions.push("json_extract(payload,'$.country')=?");params.push(location);}
-      if(category){requireValue(CATEGORIES.includes(category),'Invalid category.');conditions.push("EXISTS(SELECT 1 FROM json_each(payload,'$.products') WHERE json_extract(value,'$.category')=?)");params.push(category);}
+      if(category){requireValue(CATEGORIES.includes(category),'Invalid category.');conditions.push("(json_extract(payload,'$.category')=? OR EXISTS(SELECT 1 FROM json_each(payload,'$.products') WHERE json_extract(value,'$.category')=?) OR (?='Other' AND coalesce(json_extract(payload,'$.category'),'')='' AND coalesce(json_array_length(payload,'$.products'),0)=0))");params.push(category,category,category);}
       if(search){conditions.push("instr(lower(payload),?)>0");params.push(search);}
       const total=(await first(db,'SELECT COUNT(*) AS total FROM market_portfolios WHERE '+conditions.join(' AND '),...params)).total;
       params.push(offset);
       const rows=await all(db,"SELECT id,created,payload FROM market_portfolios WHERE "+conditions.join(' AND ')+" ORDER BY created DESC LIMIT 26 OFFSET ?",...params);
       return json({portfolios:rows.slice(0,25).map(r=>({id:r.id,created:r.created,...JSON.parse(r.payload)})),next:rows.length>25?offset+25:null,total});
     }
+    if(path.startsWith('market/')&&method==='GET'){
+      const id=path.slice(7);requireValue(isId(id),'Business not found.',404);
+      const row=await first(db,"SELECT id,created,payload FROM market_portfolios WHERE id=? AND state='approved'",id);
+      requireValue(row,'Business not found or not yet published.',404);
+      return json({portfolio:{id:row.id,created:row.created,...JSON.parse(row.payload)}});
+    }
+    if(path==='publish'&&method==='POST'){await rate(db,request,env,'receipt',20);return await publishOwn(request,db);}
     if(path==='upload/begin'&&method==='POST')return await beginMedia(request,db,env);
     if(path.startsWith('upload/chunk/')&&method==='POST'){const [, ,id,pos]=path.split('/');return await addChunk(request,db,id,Number(pos));}
     if(path.startsWith('upload/finish/')&&method==='POST')return await finishMedia(request,db,path.split('/')[2]);
