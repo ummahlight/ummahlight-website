@@ -1,4 +1,4 @@
-const CACHE='ummahlight-shell-v21-optional-media-20261220';
+const CACHE='ummahlight-shell-v22-direct-business-pages-20261220';
 const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./adhan.js','./quran-tutor.js','./quran-tutor-data.js','./quran-tutor.css','./quran-video-campus.js','./quran-video-campus.css','./community.css','./community-market.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
