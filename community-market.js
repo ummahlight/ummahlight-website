@@ -12,6 +12,11 @@ const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefi
 const addOptions=(select,entries)=>entries.forEach(([value,label])=>{const o=node('option',label);o.value=value;select.append(o);});
 document.querySelectorAll('#cmMarketForm select[name=country],#cmMemberForm select[name=country],#cmCountryFilter').forEach(s=>addOptions(s,countries));
 addOptions($('cmCategoryFilter'),cats.map(x=>[x,x]));
+addOptions($('cmBusinessCategory'),cats.map(x=>[x,x]));
+for(const category of ['',...cats]){const button=node('button',category||'All businesses','cm-category-chip');button.type='button';button.dataset.category=category;button.setAttribute('aria-pressed',String(!category));button.addEventListener('click',()=>{$('cmCategoryFilter').value=category;$('cmSearch').value='';listMarket();});$('cmCategoryChips').append(button);}
+const categoriesOf=p=>[...new Set([p.category,...(p.products||[]).map(x=>x.category)].filter(Boolean))];
+const shopHref=id=>'#market-shop?id='+id;
+
 for(let year=new Date().getFullYear();year>=1990;year--){const elapsed=new Date().getFullYear()-year;const o=node('option',year+' ('+(elapsed===0?'this year':elapsed+' year'+(elapsed===1?'':'s')+' ago')+')');o.value=String(year);$('cmJoinedYear').append(o);}
 const status=(id,message,error=false)=>{const e=$(id);e.textContent=message;e.classList.toggle('error',error);};
 const setBusy=(form,busy)=>form.querySelectorAll('button').forEach(b=>b.disabled=busy);
@@ -36,18 +41,25 @@ function renumber(){[...$('cmProductFields').children].forEach((p,i)=>{p.querySe
 productFields();$('cmAddProduct').addEventListener('click',productFields);
 document.querySelectorAll('[data-cm-jump]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.cmJump)?.scrollIntoView({block:'start',behavior:'smooth'})));
 function safeContact(card,p){
- const row=node('div',undefined,'cm-row');
- if(p.publicEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.publicEmail)){let a=node('a','Email business','btn dark');a.href='mailto:'+encodeURIComponent(p.publicEmail).replace('%40','@');row.append(a);}
- if(p.whatsapp&&/^\d{7,15}$/.test(p.whatsapp)){let a=node('a','WhatsApp','btn');a.href='https://wa.me/'+p.whatsapp;a.target='_blank';a.rel='noopener noreferrer';row.append(a);}
- card.append(row);
+ const row=node('div',undefined,'cm-contact-list');
+ function link(label,href,external=false){const a=node('a',label,'cm-contact-link');a.href=href;if(external){a.target='_blank';a.rel='noopener noreferrer';}row.append(a);}
+ if(p.publicEmail&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.publicEmail))link('Email: '+p.publicEmail,'mailto:'+encodeURIComponent(p.publicEmail).replace('%40','@'));
+ if(p.phone&&/^\d{7,15}$/.test(p.phone))link('Call: +'+p.phone,'tel:+'+p.phone);
+ if(p.whatsapp&&/^\d{7,15}$/.test(p.whatsapp)){link('WhatsApp: +'+p.whatsapp,'https://wa.me/'+p.whatsapp,true);if(!p.phone)link('Call: +'+p.whatsapp,'tel:+'+p.whatsapp);}
+ if(row.children.length)card.append(row);
 }
 const mediaUrl=id=>API+'media/'+id;
 const validId=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
 function renderPortfolio(p){
  const business=node('article',undefined,'cm-business'),head=node('div',undefined,'cm-biz-head'),body=node('div',undefined,'cm-biz-body');
  head.append(node('h3',p.business),node('div',[p.country?region(p.country):'',p.city].filter(Boolean).join(' · '),'cm-location'));if(p.owner)head.append(node('p','Owner / representative: '+p.owner,'cm-shop-owner'));
+ for(const category of categoriesOf(p))head.append(node('span',category,'cm-tag'));
+ head.append(node('p','Seller-provided listing · verify the business independently before paying.','cm-help'));
  if(p.about)body.append(node('p',p.about));
- if(p.address)body.append(node('p','Shop: '+p.address,'cm-help'));
+ if(p.address)body.append(node('p','Business address: '+p.address,'cm-help'));
+ body.append(node('h4','Business contact'));safeContact(body,p);
+ if(!p.publicEmail&&!p.phone&&!p.whatsapp)body.append(node('p','No public contact details supplied.','cm-help'));
+ body.append(node('h4','Products and services'));
  const list=node('div',undefined,'cm-products');
  for(const product of p.products||[]){
   const c=node('div',undefined,'cm-one-product'),photos=node('div',undefined,'cm-photos');
@@ -59,36 +71,39 @@ function renderPortfolio(p){
   }
   list.append(c);
  }
- if(list.children.length)body.append(list);else body.append(node('p','Product catalogue coming soon.','cm-help'));safeContact(body,p);business.append(head,body);return business;
+ if(list.children.length)body.append(list);else body.append(node('p','Product catalogue coming soon.','cm-help'));const report=node('a','Report a listing','cm-help');report.href='mailto:Worldwideprayerfamily@gmail.com?subject='+encodeURIComponent('UmmahLight Market listing report: '+p.id);body.append(report);business.append(head,body);return business;
 }
-function closeShop(scroll=false){
- $('cmShop').hidden=true;$('cmShopContent').replaceChildren();$('cmDirectoryList').hidden=false;
- if(scroll)$('marketDirectory').scrollIntoView({block:'start',behavior:'smooth'});
+let profileVersion=0;
+async function showShop(){
+ const sequence=++profileVersion,id=new URLSearchParams(location.hash.split('?')[1]||'').get('id');
+ $('cmShopContent').replaceChildren();status('cmShopStatus','Loading business details…');
+ if(!validId(id)){status('cmShopStatus','Business not found.',true);return;}
+ try{const {portfolio}=await request('market/'+id);if(sequence!==profileVersion||!location.hash.startsWith('#market-shop?'))return;status('cmShopStatus','');$('cmShopContent').replaceChildren(renderPortfolio(portfolio));}
+ catch(err){if(sequence===profileVersion)status('cmShopStatus',err.message,true);}
 }
-function showShop(p){$('cmDirectoryList').hidden=true;$('cmShop').hidden=false;$('cmShopContent').replaceChildren(renderPortfolio(p));$('cmBackToDirectory').focus({preventScroll:true});$('cmShop').scrollIntoView({block:'start',behavior:'smooth'});}
 function renderShopListing(p){
  const card=node('article',undefined,'cm-shop-listing');const products=p.products||[];
  const thumb=products.flatMap(x=>x.photos||[]).find(validId);
  if(thumb){const img=node('img',undefined,'cm-shop-thumb');img.src=mediaUrl(thumb);img.alt=p.business;img.loading='lazy';card.append(img);}
  else card.append(node('div',(p.business||'Shop').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase(),'cm-shop-placeholder'));
- card.append(node('h3',p.business),node('p',[p.country?region(p.country):'',p.city].filter(Boolean).join(' · '),'cm-shop-location'));
+ const title=node('h3'),name=node('a',p.business,'cm-shop-name');name.href=shopHref(p.id);title.append(name);card.append(title,node('p',[p.country?region(p.country):'',p.city].filter(Boolean).join(' · '),'cm-shop-location'));for(const category of categoriesOf(p))card.append(node('span',category,'cm-tag'));
  if(p.owner)card.append(node('p',p.owner,'cm-shop-owner'));
  if(products.length)card.append(node('span',products.length+' product'+(products.length===1?'':'s')+' / services','cm-tag'));else card.append(node('span','Business profile','cm-tag'));
  if(p.about)card.append(node('p',p.about.length>120?p.about.slice(0,117)+'…':p.about));
- const open=node('button','View '+p.business,'btn dark');open.type='button';open.addEventListener('click',()=>showShop(p));card.append(open);
+ safeContact(card,p);const open=node('a','View '+p.business,'btn dark');open.href=shopHref(p.id);card.append(open);
  return card;
 }
-$('cmBackToDirectory').addEventListener('click',()=>closeShop(true));
+
 async function listMarket(append=false){
  if(!ready)return;const thisVersion=++version;const out=$('cmBusinesses');$('cmMore').hidden=true;
- if(!append){closeShop();out.replaceChildren();offset=null;status('cmMarketStatus','Loading businesses…');}
+ if(!append){out.replaceChildren();offset=null;status('cmMarketStatus','Loading businesses…');}document.querySelectorAll('#cmCategoryChips button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===$('cmCategoryFilter').value)));
  const query=new URLSearchParams({offset:String(append?offset||0:0),q:$('cmSearch').value.trim().slice(0,100),country:$('cmCountryFilter').value,category:$('cmCategoryFilter').value});
  try{const result=await request('market?'+query);if(thisVersion!==version)return;
   if(!append)out.replaceChildren();
   for(const p of result.portfolios)out.append(renderShopListing(p));
   offset=result.next;$('cmMore').hidden=offset==null;
-  if(!out.children.length){out.append(node('p','No approved businesses match yet. Be among the first to showcase your business.','cm-empty'));status('cmMarketStatus','');}
-  else status('cmMarketStatus',out.children.length+' of '+(result.total??out.children.length)+' approved businesses displayed.');
+  if(!out.children.length){out.append(node('p','No published businesses match this selection. Try another category or clear your search.','cm-empty'));status('cmMarketStatus','');}
+  else status('cmMarketStatus',out.children.length+' of '+(result.total??out.children.length)+' businesses displayed.');
  }catch(err){if(thisVersion===version)status('cmMarketStatus',err.message,true);}
 }
 $('cmMore').addEventListener('click',()=>listMarket(true));$('cmSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>listMarket(),300);});['cmCountryFilter','cmCategoryFilter'].forEach(id=>$(id).addEventListener('change',()=>listMarket()));
@@ -140,8 +155,8 @@ $('cmMarketForm').addEventListener('submit',async event=>{
  event.preventDefault();if(!ready||submitting)return;const form=event.currentTarget;
  submitting=true;skipMedia=false;setBusy(form,true);$('cmSubmitPortfolio').textContent='Registering your business…';marketFeedback('Saving your business details first. Photos and videos are optional.');
  try{
- const p=formValues(form,['business','owner','email','country','city','address','publicEmail','whatsapp','about','website']);if(new FormData(form).get('sameEmail')==='on'&&!p.publicEmail)p.publicEmail=p.email;
- p.adult=p.consent;p.products=[];const uploads=[],warnings=[];
+ const p=formValues(form,['business','category','owner','email','country','city','address','publicEmail','phone','whatsapp','about','website']);if(new FormData(form).get('sameEmail')==='on'&&!p.publicEmail)p.publicEmail=p.email;
+ p.adult=p.consent;p.publishNow=true;p.products=[];const uploads=[],warnings=[];
  const blocks=[...$('cmProductFields').children];
  for(let i=0;i<blocks.length;i++){
   const block=blocks[i],item={};for(const key of ['name','category','fulfillment','price','currency','description','youtube'])item[key]=block.querySelector('[name="'+key+'"]').value.trim();
@@ -156,11 +171,11 @@ $('cmMarketForm').addEventListener('submit',async event=>{
  }
  submission??=newSubmission();Object.assign(p,submission);const multipart=new FormData();multipart.append('portfolio',JSON.stringify(p));
  const result=await request('market',{method:'POST',body:multipart});
- $('cmSuccessMessage').textContent=result.state==='pending'?'Your business has been saved for foundation review. No code or media is required to complete registration.':'Your business is already registered. Current status: '+result.state+'.';
- $('cmCode').textContent=result.receipt;$('cmPortfolioReceipt').hidden=false;form.hidden=true;marketFeedback('');
+ $('cmSuccessMessage').textContent=result.state==='pending'?'Your business has been saved for foundation review. No code or media is required to complete registration.':result.state==='approved'?'Your business is now visible to everyone in the directory.':'Your business is already registered. Current status: '+result.state+'.';
+ $('cmViewOwnShop').hidden=result.state!=='approved';$('cmViewOwnShop').href=shopHref(result.id);$('cmCode').textContent=result.receipt;$('cmPortfolioReceipt').hidden=false;form.hidden=true;marketFeedback('');
  $('cmRegisterAnother').disabled=true;$('cmPortfolioReceipt').focus({preventScroll:true});$('cmPortfolioReceipt').scrollIntoView({block:'center',behavior:'smooth'});
- $('cmSkipMedia').hidden=!uploads.length||result.state!=='pending';$('cmSkipMedia').disabled=false;$('cmUploadProgress').hidden=true;
- if(result.state==='pending'){
+ $('cmSkipMedia').hidden=!uploads.length||!['pending','approved'].includes(result.state);$('cmSkipMedia').disabled=false;$('cmUploadProgress').hidden=true;
+ if(['pending','approved'].includes(result.state)){
   for(let i=0;i<uploads.length;i++){
    if(skipMedia){warnings.push('Remaining optional media skipped.');break;}
    const entry=uploads[i],label='File '+(i+1)+' of '+uploads.length+' · '+entry.label;
@@ -170,8 +185,8 @@ $('cmMarketForm').addEventListener('submit',async event=>{
  }
  $('cmSkipMedia').hidden=true;$('cmUploadProgress').hidden=true;
  if(warnings.length){mediaStatus('Registration successful. Optional media/details not added: '+warnings.join(' • ')+' Your business is still registered. Contact the foundation if you want to add them later.');}
- else mediaStatus(uploads.length&&result.state==='pending'?'Registration and selected media saved successfully.':'Registration complete. You can close this page.');
- form.reset();$('cmProductFields').replaceChildren();productFields();submission=null;
+ else mediaStatus(uploads.length&&['pending','approved'].includes(result.state)?'Registration and selected media saved successfully.':'Registration complete. You can close this page.');
+ form.reset();$('cmProductFields').replaceChildren();productFields();submission=null;if(result.state==='approved')listMarket();
  }catch(err){marketFeedback(err.message,true);}
  finally{submitting=false;setBusy(form,false);$('cmRegisterAnother').disabled=false;$('cmSkipMedia').hidden=true;$('cmSubmitPortfolio').textContent='Submit business registration';renumber();}
 });
@@ -179,6 +194,7 @@ $('cmCopyCode').addEventListener('click',async()=>{try{await navigator.clipboard
 $('cmRegisterAnother').addEventListener('click',()=>{$('cmPortfolioReceipt').hidden=true;$('cmCode').textContent='';$('cmCopyStatus').textContent='';$('cmUploadStatus').textContent='';$('cmUploadProgress').hidden=true;marketForm.hidden=false;marketForm.querySelectorAll('details').forEach(d=>d.open=false);$('marketRegister').scrollIntoView({block:'start',behavior:'smooth'});marketForm.querySelector('[name=business]').focus({preventScroll:true});});
 $('cmMemberForm').addEventListener('submit',async event=>{event.preventDefault();if(!ready)return;const form=event.currentTarget;setBusy(form,true);status('cmMemberStatus','Submitting registration…');try{const result=await post('members',formValues(form,['name','email','country','city','joinedYear','language','interests','suggestion','website']));status('cmMemberStatus','Registration received. Reference: '+result.id+'. Thank you for sharing your suggestions.');form.reset();}catch(err){status('cmMemberStatus',err.message,true);}finally{setBusy(form,false);}});
 $('cmReceiptForm').addEventListener('submit',async event=>{event.preventDefault();if(!ready)return;try{const result=await post('receipt',{receipt:new FormData(event.currentTarget).get('receipt')});status('cmReceiptStatus','Portfolio status: '+result.state+'.');}catch(err){status('cmReceiptStatus',err.message,true);}});
+$('cmPublishOwn').addEventListener('click',async()=>{if(!ready||!$('cmReceiptForm').reportValidity()||!confirm('Publish your selected business details, products, public contacts and media immediately for everyone to see?'))return;try{const result=await post('publish',{receipt:new FormData($('cmReceiptForm')).get('receipt'),consent:true});status('cmReceiptStatus','Your business is now published. You can find it in the directory.');listMarket();}catch(err){status('cmReceiptStatus',err.message,true);}});
 $('cmWithdraw').addEventListener('click',async()=>{if(!ready||!$('cmReceiptForm').reportValidity()||!confirm('Withdraw this business portfolio and remove its media from the market?'))return;try{const result=await post('withdraw',{receipt:new FormData($('cmReceiptForm')).get('receipt')});status('cmReceiptStatus','Portfolio status: '+result.state+'.');listMarket();}catch(err){status('cmReceiptStatus',err.message,true);}});
 let adminToken='',objectUrls=[],adminPage=0,adminSearchTimer;
 function clearAdmin(){adminToken='';adminPage=0;$('cmAdminSearch').value='';$('cmAdminForm').reset();$('cmAdminContent').hidden=true;$('cmPending').replaceChildren();$('cmPublished').replaceChildren();$('cmMembers').replaceChildren();objectUrls.forEach(u=>URL.revokeObjectURL(u));objectUrls=[];}
@@ -186,7 +202,7 @@ function adminCredential(){return String(new FormData($('cmAdminForm')).get('tok
 function adminPre(parent,value){parent.append(node('pre',value));}
 async function queue(){
  const token=adminToken;const query=new URLSearchParams({offset:String(adminPage*50),q:$('cmAdminSearch').value.trim().slice(0,100)});const data=await request('admin/queue?'+query,{headers:{'Authorization':'Bearer '+token}});if(!token||adminToken!==token)return;
- $('cmAdminCounts').textContent=(data.counts?.pending??data.pending.length)+' awaiting approval · '+(data.counts?.published??data.published.length)+' approved businesses';$('cmAdminPrev').hidden=adminPage===0;$('cmAdminNext').hidden=!data.next;
+ $('cmAdminCounts').textContent=(data.counts?.pending??data.pending.length)+' awaiting approval · '+(data.counts?.published??data.published.length)+' published businesses';$('cmAdminPrev').hidden=adminPage===0;$('cmAdminNext').hidden=!data.next;
  $('cmAdminContent').hidden=false;$('cmPending').replaceChildren();$('cmPublished').replaceChildren();$('cmMembers').replaceChildren();objectUrls.forEach(u=>URL.revokeObjectURL(u));objectUrls=[];
  for(const p of data.pending){
   const card=node('article',undefined,'cm-admin-card');card.append(node('h3',p.payload.business));adminPre(card,(p.payload.owner?'Owner / representative: '+p.payload.owner+'\n':'')+region(p.payload.country)+' · '+p.payload.city+'\nSubmitted: '+p.created+'\nPublic address: '+(p.payload.address||'—')+'\nPrivate email: '+p.email+'\nPublic email: '+p.payload.publicEmail+'\nPublic WhatsApp: '+p.payload.whatsapp+'\n'+p.payload.about);
@@ -194,7 +210,7 @@ async function queue(){
   const row=node('div',undefined,'cm-row');for(const state of ['approved','rejected']){const b=node('button',state==='approved'?'Approve and publish':'Reject and remove media',state==='approved'?'btn gold':'btn');b.type='button';b.addEventListener('click',async()=>{if(!confirm(state==='approved'?'Publish this seller’s selected business details and media publicly?':'Reject this portfolio and delete its uploaded media?'))return;try{await post('admin/moderate',{id:p.id,state},adminToken);status('cmAdminStatus','Portfolio '+state+'.');await queue();}catch(err){status('cmAdminStatus',err.message,true);}});row.append(b);}card.append(row);$('cmPending').append(card);
  }
  if(!data.pending.length)$('cmPending').append(node('p','No pending portfolios.'));
- for(const p of data.published||[]){const c=node('article',undefined,'cm-admin-card');c.append(node('h3',p.business),node('p',[p.owner,region(p.country||''),p.city].filter(Boolean).join(' · '),'cm-help'),node('p','Private email: '+(p.email||'—')+' · '+p.created,'cm-help'));const b=node('button','Unpublish and remove media','btn');b.type='button';b.addEventListener('click',async()=>{if(!confirm('Remove this portfolio and uploaded media from the public marketplace?'))return;try{await post('admin/unpublish',{id:p.id},adminToken);await queue();}catch(err){status('cmAdminStatus',err.message,true);}});c.append(b);$('cmPublished').append(c);}
+ for(const p of data.published||[]){const c=node('article',undefined,'cm-admin-card');c.append(node('h3',p.business),node('p',p.selfPublished?'Published by seller · not independently reviewed':'Approved by foundation','cm-help'),node('p',[p.owner,region(p.country||''),p.city].filter(Boolean).join(' · '),'cm-help'),node('p','Private email: '+(p.email||'—')+' · '+p.created,'cm-help'));const b=node('button','Unpublish and remove media','btn');b.type='button';b.addEventListener('click',async()=>{if(!confirm('Remove this portfolio and uploaded media from the public marketplace?'))return;try{await post('admin/unpublish',{id:p.id},adminToken);await queue();}catch(err){status('cmAdminStatus',err.message,true);}});c.append(b);$('cmPublished').append(c);}
  if(!data.published?.length)$('cmPublished').append(node('p','No published portfolios.'));
 
  for(const m of data.members){const c=node('article',undefined,'cm-admin-card');c.append(node('h3',m.name));adminPre(c,m.email+'\n'+region(m.country)+' · '+m.city+'\nJoined: '+m.joined_year+' · Language: '+m.language+'\nInterests: '+m.interests+'\nOriginal suggestion: '+m.suggestion+'\nReceived: '+m.created);const b=node('button','Delete registration','btn');b.type='button';b.addEventListener('click',async()=>{if(!confirm('Permanently delete this membership registration?'))return;try{await post('admin/members/delete',{id:m.id},adminToken);await queue();}catch(err){status('cmAdminStatus',err.message,true);}});c.append(b);$('cmMembers').append(c);}
@@ -207,5 +223,6 @@ $('cmSetup').addEventListener('click',async()=>{const token=adminCredential()||a
 $('cmAdminLogout').addEventListener('click',()=>{clearAdmin();status('cmAdminStatus','Dashboard closed.');});
 new MutationObserver(()=>{if(!$('community-admin').classList.contains('active'))clearAdmin();}).observe($('community-admin'),{attributes:true,attributeFilter:['class']});
 async function checkReady(){try{const r=await request('health');openForUse(r.ready===true);if(ready)listMarket();}catch{openForUse(false);}}
-const onCommunityPage=()=>['#market','#membership','#community-admin'].includes(location.hash);if(onCommunityPage())checkReady();window.addEventListener('hashchange',()=>{if(onCommunityPage())checkReady();});
+function communityRoute(){if(location.hash.startsWith('#market-shop?'))showShop();else{profileVersion++;$('cmShopContent').replaceChildren();if(['#market','#membership','#community-admin'].includes(location.hash))checkReady();}}
+communityRoute();window.addEventListener('hashchange',communityRoute);
 })();
