@@ -32,7 +32,7 @@ function hashTree(dir) {
   }
 }
 hashTree('dist');
-const cacheVersion = /^[a-f0-9]{40}$/i.test(releaseSha) ? releaseSha.toLowerCase() : hash.digest('hex');
+const cacheVersion = hash.digest('hex');
 {
   const worker = fs.readFileSync('dist/sw.js', 'utf8');
   const marker = "const CACHE='ummahlight-shell-v5';";
