@@ -1,8 +1,15 @@
 import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 const required = ['index.html','style.css','app.js','sw.js','manifest.webmanifest','icon.svg'];
 for (const file of required) {
   if (!fs.existsSync(file) || !fs.statSync(file).isFile() || fs.statSync(file).size === 0) throw new Error(`Missing or empty required build input: ${file}`);
+}
+// Reject malformed JavaScript before replacing the deployable output.
+for (const file of ['app.js', 'sw.js']) {
+  const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+  if (check.error) throw check.error;
+  if (check.status !== 0) throw new Error(`Syntax check failed for ${file}: ${check.stderr || check.signal || 'unknown error'}`);
 }
 fs.rmSync('dist',{recursive:true,force:true});
 fs.mkdirSync('dist');
