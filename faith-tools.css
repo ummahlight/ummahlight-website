@@ -53,3 +53,12 @@
 .ulx-book-frame>.ulx-muted{padding:0 16px}
 .ulx-book-text{white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.8 Georgia,serif;color:#1a3029;background:#fffdf7;padding:clamp(16px,4vw,40px);max-height:70vh;overflow:auto}
 @media(max-width:540px){.ulx-book-top>*{flex:1}.ulx-book-text{font-size:17px;max-height:68vh}}
+
+/* A warm, editorial card grid against the deep-green courtyard hero. */
+#home #featureGrid .feature{background:linear-gradient(145deg,#fffdf5,#eef3e9)!important;color:#183b32!important;border:1px solid #b9c9b1!important;box-shadow:0 2px 8px #021f161c}
+#home #featureGrid .feature strong{color:#153e32!important;font-size:14px!important;letter-spacing:0!important}
+#home #featureGrid .feature small{color:#425f54!important;font-size:11px!important}
+#home #featureGrid .feature .symbol{background:#124c3d!important;color:#efcf83!important;border-color:#124c3d!important}
+#home #featureGrid .feature:hover{border-color:#d5b261!important;box-shadow:0 0 0 2px #c0a05d80!important}
+#home .ulx-home input{background:#f8fcf7!important;color:#243c32!important;border:1px solid #afc7b9!important}
+#home .ulx-home input::placeholder{color:#4e675d!important}

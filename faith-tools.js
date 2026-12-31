@@ -9,7 +9,7 @@ const storage={
 const array=value=>Array.isArray(value)?value:[];
 const obj=value=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
 const dateKey=()=>new Date().toLocaleDateString('en-CA');
-const norm=value=>value.toLowerCase().normalize('NFKD').replace(/\p{Mark}/gu,'').replace(/[’‘Ḥ]/g,'');
+const norm=value=>value.toLowerCase().normalize('NFKD').replace(/\p{Mark}/gu,'').replace(/[’‘Ḥ]/g,'').replace(/\s+/g,' ').trim();
 const motion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const scrollToEl=el=>el?.scrollIntoView({block:'start',behavior:motion()});
 const panel=(id,title,description)=>{
@@ -74,8 +74,8 @@ function home(){
   else matches.forEach(e=>results.append(row(e)));
  }
  renderShortcuts=()=>{
-  shortcuts.replaceChildren();const ids=pins.length?pins:recent.length?recent.slice(0,4):['quran','hifz','ramplan','maqamat'];
-  caption.textContent=pins.length?'Your saved shortcuts':recent.length?'Recently opened from this directory':'Quick access';
+  shortcuts.replaceChildren();const ids=pins.length?pins:[...new Set([...recent,'quran','hifz','ramplan','maqamat'])].slice(0,4);
+  caption.textContent=pins.length?'Your saved shortcuts':recent.length?'Recently opened & quick access':'Quick access';
   ids.forEach(id=>{const e=byEntry(id);if(e)shortcuts.append(row(e));});
  };
  field.addEventListener('input',search);field.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=results.querySelector('.ulx-result-open');if(first)first.click();}});
@@ -143,7 +143,7 @@ function ramadan(){
  const link=btn('Open Qur’an reader',()=>openEntry(byEntry('quran')));
  form.append(formTitle,wrapLabel('Reading goal (minutes)',goal),wrapLabel('Minutes read',actual),checks,wrapLabel('Reflection',note),btn('Save day',save,'ulx-btn ulx-primary'),link,status);
  function paintDays(){dayGrid.replaceChildren();for(let i=1;i<=30;i++){const e=obj(data[i]);const b=btn(String(i),()=>selectDay(i),'ulx-day');b.setAttribute('aria-label','Ramadan day '+i+(e.actual||e.duaa||e.charity?' · progress recorded':''));b.setAttribute('aria-pressed',String(i===day));if(e.actual||e.duaa||e.charity)b.classList.add('ulx-done');dayGrid.append(b)}
-  const records=Object.values(data).map(obj);let logged=records.filter(e=>e.actual||e.duaa||e.charity||e.note).length;const min=records.reduce((sum,e)=>sum+validMinutes(e.actual),0);stats.textContent=logged+' days recorded · '+min+' minutes of Qur’an reading';
+  const records=Object.values(data).map(obj);let logged=records.filter(e=>e.actual||e.duaa||e.charity||e.note).length;const min=records.reduce((sum,e)=>sum+validMinutes(e.actual),0);stats.textContent=logged+(logged===1?' day':' days')+' recorded · '+min+(min===1?' minute':' minutes')+' of Qur’an reading';
  }
  function selectDay(i){day=i;const e=obj(data[i]);formTitle.textContent='Day '+day;goal.value=validMinutes(e.goal??15);actual.value=validMinutes(e.actual);duaa.checked=!!e.duaa;charity.checked=!!e.charity;note.value=typeof e.note==='string'?e.note:'';status.textContent='';paintDays();}
  s.append(stats,dayGrid,form,make('p','This is a personal planner, not a ruling about fasting or a public record of worship.','ulx-muted'));anchor.after(s);selectDay(1);
@@ -173,7 +173,7 @@ function hifz(){
  const details=make('details',undefined,'ulx-hifz-details');details.append(make('summary','Open interactive practice'));
  const controls=make('div',undefined,'ulx-form');
  const select=make('select');select.setAttribute('aria-label','Hifz surah');
- const names={1:'Al-Fatihah',78:'An-Naba',93:'Ad-Duha',94:'Ash-Sharh',95:'At-Tin',96:'Al-Alaq',97:'Al-Qadr',98:'Al-Bayyinah',99:'Az-Zalzalah',100:'Al-Adiyat',101:'Al-Qari‘ah',102:'At-Takathur',103:'Al-Asr',104:'Al-Humazah',105:'Al-Fil',106:'Quraysh',107:'Al-Ma‘un',108:'Al-Kawthar',109:'Al-Kafirun',110:'An-Nasr',111:'Al-Masad',112:'Al-Ikhlas',113:'Al-Falaq',114:'An-Nas'};
+ const names=["","Al-Fatihah","Al-Baqarah","Ali 'Imran","An-Nisa","Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal","At-Tawbah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra","Al-Kahf","Maryam","Taha","Al-Anbya","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Ash-Shu'ara","An-Naml","Al-Qasas","Al-'Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba","Fatir","Ya-Sin","As-Saffat","Sad","Az-Zumar","Ghafir","Fussilat","Ash-Shuraa","Az-Zukhruf","Ad-Dukhan","Al-Jathiyah","Al-Ahqaf","Muhammad","Al-Fath","Al-Hujurat","Qaf","Adh-Dhariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman","Al-Waqi'ah","Al-Hadid","Al-Mujadila","Al-Hashr","Al-Mumtahanah","As-Saf","Al-Jumu'ah","Al-Munafiqun","At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyamah","Al-Insan","Al-Mursalat","An-Naba","An-Nazi'at","'Abasa","At-Takwir","Al-Infitar","Al-Mutaffifin","Al-Inshiqaq","Al-Buruj","At-Tariq","Al-A'la","Al-Ghashiyah","Al-Fajr","Al-Balad","Ash-Shams","Al-Layl","Ad-Duhaa","Ash-Sharh","At-Tin","Al-'Alaq","Al-Qadr","Al-Bayyinah","Az-Zalzalah","Al-'Adiyat","Al-Qari'ah","At-Takathur","Al-'Asr","Al-Humazah","Al-Fil","Quraysh","Al-Ma'un","Al-Kawthar","Al-Kafirun","An-Nasr","Al-Masad","Al-Ikhlas","Al-Falaq","An-Nas"];
  for(let i=1;i<=114;i++){const o=make('option',i+'. '+(names[i]||'Surah '+i));o.value=String(i);select.append(o)}
  const saved=obj(storage.get('hifz',{}));select.value=String(Math.min(114,Math.max(1,Number(saved.surah)||112)));
  const repeats=make('select');repeats.setAttribute('aria-label','Ayah audio repeats');
