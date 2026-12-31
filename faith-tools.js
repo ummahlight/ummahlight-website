@@ -39,7 +39,7 @@ const entries=[
  ['ramplan','Ramadan planner','ramadan','ulxRamadan','daily goals 30 day reading journal'],
  ['nasheeds','Nasheeds','nasheeds',null,'songs listening'],
  ['market','Market directory','market',null,'business shops products skills categories'],
- ['membership','Membership','membership',null,'registration join foundation'],
+ ['membership','Prayer & Service Centre','membership',null,'community daily prayer service planner foundation'],
  ['wpf','Worldwide Prayer Family','wpf',null,'donate charity live videos foundation'],
  ['journal','My study notebook','learn','ulxJournal','notes reflections writing private local']
 ];

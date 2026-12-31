@@ -1,4 +1,4 @@
-const CACHE='ummahlight-shell-v25-faith-tools-20261231';
+const CACHE='ummahlight-shell-v26-community-admin-20261231';
 const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./adhan.js','./quran-tutor.js','./quran-tutor-data.js','./quran-tutor.css','./quran-video-campus.js','./quran-video-campus.css','./community.css','./community-market.js','./faith-tools.js','./faith-tools.css','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest','./data/nawawi40.json','./data/qudsi40.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));

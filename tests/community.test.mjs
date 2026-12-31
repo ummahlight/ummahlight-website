@@ -14,7 +14,7 @@ function mockDB(){
 }
 const token='test-token-this-is-only-a-local-test-secret-123456789';
 const base='https://example.invalid';
-const env={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+const env={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
 function call(path,options={},activeEnv=env){
  const headers={Origin:base,'CF-Connecting-IP':'192.0.2.1',...options.headers};
  if(options.admin)headers.Authorization='Bearer '+token;
@@ -66,7 +66,7 @@ test('community privacy, moderation, range playback and revocation',async()=>{
  assert.equal((await (await call('market')).json()).portfolios.length,0);
 });
 test('registration limits and private moderation',async()=>{
- const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
  await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
  for(let i=0;i<5;i++)assert.equal((await call('members',{method:'POST',data:sampleMember},fresh)).status,201);
  assert.equal((await call('members',{method:'POST',data:sampleMember},fresh)).status,429);
@@ -76,7 +76,7 @@ test('registration limits and private moderation',async()=>{
  assert.equal((await (await call('admin/queue',{admin:true},fresh)).json()).pending.length,0);
 });
 test('simple registration requires no code or media, retry is safe, named shops are private until approval',async()=>{
- const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
  await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
  const values={business:'Kids Palace QA (synthetic)',owner:'Shop Representative QA',email:'private-qa@example.invalid',country:'NG',city:'',address:'',publicEmail:'contact-qa@example.invalid',whatsapp:'',about:'Children’s products',adult:true,consent:true,website:'',submissionId:'a'.repeat(32),submissionKey:'b'.repeat(64),products:Array.from({length:12},(_,i)=>({name:'Product '+(i+1),description:'',category:'Other',price:'',currency:'',fulfillment:'Both',youtube:''}))};
  const submit=(overrides={})=>{const form=new FormData();form.set('portfolio',JSON.stringify({...values,...overrides}));return call('market',{method:'POST',body:form},fresh)};
@@ -96,7 +96,7 @@ test('simple registration requires no code or media, retry is safe, named shops 
  assert.equal((await (await call('market',{},fresh)).json()).total,0);
 });
 test('name-only registration and large optional video saved separately; streamed and protected',async()=>{
- const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
  await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
  const submit=async (values)=>{const form=new FormData();form.set('portfolio',JSON.stringify({business:'Synthetic optional shop',email:'',country:'',city:'',publicEmail:'',whatsapp:'',adult:true,consent:true,website:'',products:[],...values}));return call('market',{method:'POST',body:form},fresh);};
  const minimal=await submit({});assert.equal(minimal.status,201);const minimalRef=await minimal.json();assert.equal(minimalRef.state,'pending');
@@ -137,7 +137,7 @@ test('name-only registration and large optional video saved separately; streamed
 });
 
 test('consented immediate publication, category-only discovery, profile details and older seller opt-in',async()=>{
- const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token};
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
  await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
  const submit=async overrides=>{const form=new FormData();form.set('portfolio',JSON.stringify({business:'Synthetic fashion directory QA',category:'Fashion & modest wear',country:'NG',city:'Test city',email:'private-qa@example.invalid',publicEmail:'public-qa@example.invalid',phone:'+234 8012345678',whatsapp:'+234 8012345678',adult:true,consent:true,products:[],...overrides}));return call('market',{method:'POST',body:form},fresh);};
  const newListing=await (await submit({publishNow:true})).json();assert.equal(newListing.state,'approved');
@@ -159,4 +159,21 @@ test('consented immediate publication, category-only discovery, profile details 
  assert.equal((await call('withdraw',{method:'POST',data:{receipt:older.receipt}},fresh)).status,200);
  assert.equal((await call('market/'+older.id,{},fresh)).status,404);assert.equal((await call('media/'+mediaID,{},fresh)).status,404);
  assert.equal((await call('withdraw',{method:'POST',data:{receipt:newListing.receipt}},fresh)).status,200);
+});
+
+test('paused registration preserves private member records and administrator totals and search',async()=>{
+ const fresh={COMMUNITY_DB:mockDB(),COMMUNITY_ADMIN_TOKEN:token,COMMUNITY_MEMBERSHIP_OPEN:'true'};
+ await call('admin/setup',{method:'POST',data:{},admin:true},fresh);
+ for(let i=0;i<53;i++)await fresh.COMMUNITY_DB.prepare('INSERT INTO community_members(id,created,name,email,country,city,joined_year,language,interests,suggestion) VALUES(?,?,?,?,?,?,?,?,?,?)').bind(String(i).padStart(32,'0'),'2026-12-01','Synthetic Member '+i,'example'+i+'@example.invalid','NG','Ibadan','2020','English','','').run();
+ delete fresh.COMMUNITY_MEMBERSHIP_OPEN;
+ assert.equal((await call('members',{method:'POST',data:sampleMember},fresh)).status,410);
+ assert.equal((await call('admin/queue',{},fresh)).status,401);
+ const first=await (await call('admin/queue',{admin:true},fresh)).json();
+ assert.equal(first.totals.members,53);assert.equal(first.members.length,50);assert.equal(first.next,true);
+ const second=await (await call('admin/queue?offset=50',{admin:true},fresh)).json();
+ assert.equal(second.members.length,3);assert.equal(second.next,false);assert.equal(second.totals.members,53);
+ const search=await (await call('admin/queue?q=example52%40example.invalid',{admin:true},fresh)).json();
+ assert.equal(search.counts.members,1);assert.equal(search.totals.members,53);assert.equal(search.members[0].name,'Synthetic Member 52');
+ assert.equal((await call('market',{},fresh)).status,200);
+ assert.ok(!(await (await call('market',{},fresh)).text()).includes('Synthetic Member'));
 });

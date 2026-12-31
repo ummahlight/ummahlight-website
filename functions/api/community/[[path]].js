@@ -306,11 +306,15 @@ export async function onRequest({request,env}){
       if(path==='admin/setup'&&method==='POST'){await db.batch(SCHEMA.map(s=>db.prepare(s)));return json({ready:true});}
       if(path==='admin/queue'&&method==='GET'){
         const url=new URL(request.url),offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get('offset')||'0',10)||0)),search=field(url.searchParams.get('q'),'Search',100,false).toLowerCase();
-        const filter=search?" AND (instr(lower(coalesce(json_extract(payload,'$.business'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.owner'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.city'),'')),?)>0)":"",params=search?[search,search,search]:[];
+        const filter=search?" AND (instr(lower(coalesce(json_extract(payload,'$.business'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.owner'),'')),?)>0 OR instr(lower(coalesce(json_extract(payload,'$.city'),'')),?)>0 OR instr(lower(email),?)>0)":"",params=search?[search,search,search,search]:[];
         const pending=await all(db,"SELECT id,created,email,payload FROM market_portfolios WHERE state='pending'"+filter+" ORDER BY created,id LIMIT 51 OFFSET ?",...params,offset);
         const published=await all(db,"SELECT id,created,email,json_extract(payload,'$.business') AS business,json_extract(payload,'$.owner') AS owner,json_extract(payload,'$.country') AS country,json_extract(payload,'$.city') AS city, json_extract(payload,'$.selfPublished') AS selfPublished FROM market_portfolios WHERE state='approved'"+filter+" ORDER BY created DESC,id LIMIT 51 OFFSET ?",...params,offset);
-        const counts={pending:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='pending'"+filter,...params)).total,published:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='approved'"+filter,...params)).total};
-        return json({pending:pending.slice(0,50).map(p=>({...p,payload:JSON.parse(p.payload)})),published:published.slice(0,50),counts,next:pending.length>50||published.length>50,members:await all(db,'SELECT id,created,name,email,country,city,joined_year,language,interests,suggestion FROM community_members ORDER BY created DESC LIMIT 100')});
+        const memberFilter=search?" WHERE (instr(lower(name),?)>0 OR instr(lower(email),?)>0 OR instr(lower(city),?)>0 OR instr(lower(country),?)>0)":"",memberParams=search?[search,search,search,search]:[];
+        const members=await all(db,'SELECT id,created,name,email,country,city,joined_year,language,interests,suggestion FROM community_members'+memberFilter+' ORDER BY created DESC,id LIMIT 51 OFFSET ?',...memberParams,offset);
+        const counts={pending:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='pending'"+filter,...params)).total,published:(await first(db,"SELECT COUNT(*) AS total FROM market_portfolios WHERE state='approved'"+filter,...params)).total,members:(await first(db,'SELECT COUNT(*) AS total FROM community_members'+memberFilter,...memberParams)).total};
+        const stateCounts=await all(db,'SELECT state,COUNT(*) AS total FROM market_portfolios GROUP BY state'),states=Object.fromEntries(stateCounts.map(x=>[x.state,x.total]));
+        const totals={members:(await first(db,'SELECT COUNT(*) AS total FROM community_members')).total,pending:states.pending||0,published:states.approved||0,activeBusinesses:(states.pending||0)+(states.approved||0),inactiveBusinesses:(states.withdrawn||0)+(states.rejected||0)};
+        return json({pending:pending.slice(0,50).map(p=>({...p,payload:JSON.parse(p.payload)})),published:published.slice(0,50),counts,totals,next:pending.length>50||published.length>50||members.length>50,members:members.slice(0,50)});
       }
       if(path==='admin/moderate'&&method==='POST'){
         const p=await readJson(request);requireValue(/^[a-f0-9]{32}$/.test(p?.id||'')&&['approved','rejected'].includes(p.state),'Invalid moderation action.');
@@ -352,7 +356,7 @@ export async function onRequest({request,env}){
     if(path.startsWith('upload/finish/')&&method==='POST')return await finishMedia(request,db,path.split('/')[2]);
     if(path.startsWith('upload/cancel/')&&method==='POST')return await cancelMedia(request,db,path.split('/')[2]);
     if(path.startsWith('media/')&&method==='GET')return await getMedia(request,db,env,path.slice(6));
-    if(path==='members'&&method==='POST'){await rate(db,request,env,'member',5);return await submitMember(request,db);}
+    if(path==='members'&&method==='POST'){requireValue(env.COMMUNITY_MEMBERSHIP_OPEN==='true','Membership registration is currently closed. Existing member records are preserved.',410);await rate(db,request,env,'member',5);return await submitMember(request,db);}
     if(path==='market'&&method==='POST'){await rate(db,request,env,'market-attempt',50);return await submitMarket(request,db,env);}
     if((path==='receipt'||path==='withdraw')&&method==='POST'){await rate(db,request,env,'receipt',20);return await receipt(request,db,path==='withdraw');}
     return json({error:'Not found.'},404);
