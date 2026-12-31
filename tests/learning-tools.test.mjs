@@ -8,7 +8,7 @@ const bank=fs.readFileSync('exam-bank-expansion.js','utf8');
 const build=fs.readFileSync('build.mjs','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 test('homepage image slot now contains a usable Qur’an reflection card',()=>{
- assert.match(html,/id="quranWordCard"/);assert.match(html,/id="quranWordCopy"/);assert.match(tools,/Qur’an translation/);assert.match(tools,/setInterval/);
+ assert.match(html,/id="quranWordCard"/);assert.match(html,/id="quranWordCopy"/);assert.match(tools,/Saheeh International/);assert.match(tools,/setTimeout/);
 });
 test('dictionary surfaces a searchable Arabic glossary and attributed in-page English definitions',()=>{
  for(const id of ['englishLookup','englishResults','islamicLookup','islamicResults'])assert.ok(html.includes(`id="${id}"`));

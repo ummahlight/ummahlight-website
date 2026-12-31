@@ -37,7 +37,7 @@ test('practice supports subject filtering, scoring, answer feedback and a bounde
 
 test('Cloudflare build and offline shell include the exam practice script',()=>{
   assert.match(build,/exam-academy\.js/);
-  assert.match(sw,/ummahlight-shell-v7/);
+  assert.match(sw,/ummahlight-shell-v\d+/);
   assert.match(sw,/exam-academy\.js/);
   assert.match(sw,/exam-bank-expansion\.js/);
   assert.match(sw,/learning-tools\.js/);

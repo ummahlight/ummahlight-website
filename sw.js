@@ -1,5 +1,5 @@
-const CACHE='ummahlight-shell-v22-direct-business-pages-20261220';
-const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./adhan.js','./quran-tutor.js','./quran-tutor-data.js','./quran-tutor.css','./quran-video-campus.js','./quran-video-campus.css','./community.css','./community-market.js','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+const CACHE='ummahlight-shell-v23-faith-tools-20261231';
+const SHELL=['./','./index.html','./enhancements.js','./academy-expansion.js','./exam-academy.js','./exam-bank-expansion.js','./learning-tools.js','./adhan.js','./quran-tutor.js','./quran-tutor-data.js','./quran-tutor.css','./quran-video-campus.js','./quran-video-campus.css','./community.css','./community-market.js','./faith-tools.js','./faith-tools.css','./icon.svg','./icon-192.png','./icon-512.png','./manifest.webmanifest','./data/nawawi40.json','./data/qudsi40.json'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL.map(path=>new Request(path,{cache:'reload'})))).then(()=>self.skipWaiting()));
 });
@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
     }).catch(async()=>await caches.match(request)||await caches.match('./index.html')));
     return;
   }
-  if(/\.(?:css|js|svg|png|webmanifest)$/.test(url.pathname)){
+  if(/\.(?:css|js|svg|png|webmanifest|json)$/.test(url.pathname)){
     event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{
       if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(request,copy)));}
       return response;

@@ -1,0 +1,49 @@
+/* Accessible new layouts; existing Qur’an, Hadith and Academy reading palettes remain unchanged. */
+.ulx-panel,.ulx-home{--ux-ink:#183b32;--ux-muted:#49675f;--ux-accent:#16614e;--ux-line:#cbded2;--ux-paper:#fffdf7;color:var(--ux-ink)!important;background:var(--ux-paper)!important;border:1px solid var(--ux-line);border-radius:18px;padding:clamp(17px,3vw,28px);margin:18px 0;box-shadow:0 6px 22px #071f1610;scroll-margin-top:110px}
+.ulx-panel h2,.ulx-home h2{margin:0 0 6px;font:700 clamp(23px,3vw,30px)/1.25 'Playfair Display',Georgia,serif;color:var(--ux-ink)!important}
+.ulx-panel h3{color:var(--ux-ink)!important;margin:.6em 0 .3em}
+.ulx-panel p,.ulx-home p{color:var(--ux-ink)!important;margin:8px 0}
+.ulx-panel .ulx-muted,.ulx-home .ulx-muted{color:var(--ux-muted)!important;font-size:13px}
+.ulx-panel [hidden],.ulx-home [hidden]{display:none!important}
+.ulx-panel :is(input:not([type=checkbox]),select,textarea),.ulx-home input{font:inherit;min-width:0;width:100%;color:var(--ux-ink)!important;background:#fff!important;border:1px solid #9ab8ab!important;border-radius:10px;padding:11px 13px;min-height:44px}
+.ulx-panel textarea{display:block;resize:vertical;margin:9px 0}
+.ulx-panel label{display:grid;gap:5px;min-width:0;font-weight:650}
+.ulx-panel :is(button,input,select,textarea):focus-visible,.ulx-home :is(button,input):focus-visible{outline:3px solid #c28b28;outline-offset:3px}
+.ulx-btn,.ulx-home .ulx-result-open,.ulx-star,.ulx-day{font:700 14px/1.35 'DM Sans',Arial,sans-serif!important;min-height:44px;display:inline-flex;justify-content:center;align-items:center;gap:6px;padding:10px 14px;background:#fff!important;color:#174a3c!important;border:1px solid #a7c4b4!important;border-radius:10px;cursor:pointer;white-space:normal}
+.ulx-btn:hover,.ulx-day:hover,.ulx-result-open:hover{background:#e6f2e9!important}
+.ulx-btn.ulx-primary,.ulx-btn[aria-pressed=true],.ulx-day[aria-pressed=true]{background:#145c48!important;color:#fff!important;border-color:#145c48!important}
+.ulx-btn:disabled{opacity:.48;cursor:not-allowed}
+.ulx-actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:14px 0}
+.ulx-actions select{width:auto!important;max-width:100%}.ulx-actions label{display:flex;align-items:center;gap:6px;margin-right:12px}
+.ulx-home{--ux-ink:#fbf2dc;--ux-muted:#ded7c7;--ux-line:#8a794d;--ux-paper:#10392f;background:linear-gradient(125deg,#153d34,#0e3029)!important;border-color:#8c7950;padding:20px;margin-top:0}
+.ulx-home-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.9fr);gap:16px;align-items:center}
+.ulx-home .ulx-home-caption{font-size:12px;color:#f1cf88!important;font-weight:800;margin:15px 0 4px}
+.ulx-home .ulx-results,.ulx-home .ulx-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ulx-home .ulx-results{margin:14px 0}
+.ulx-result{display:flex;min-width:0;align-items:stretch}
+.ulx-home .ulx-result-open{flex:1;min-width:0;border-radius:9px 0 0 9px;text-align:left;justify-content:flex-start;background:#edf5ed!important;color:#173e33!important;font-size:13px!important}
+.ulx-star{min-width:42px;padding:8px;border-radius:0 9px 9px 0;background:#f4d58c!important;color:#3b2e0c!important;font-size:21px!important}
+.ulx-home .ulx-result-open:hover{background:#fff5d5!important}
+#home .feature-grid{gap:12px!important}
+#home .feature{border-radius:14px!important;transition:background .18s,transform .18s;min-height:104px!important}
+#home .hero .prayer-card{border-radius:20px!important}
+.ulx-book-frame{background:#e9ede8;border:1px solid #9ab8ab;border-radius:11px;overflow:hidden;margin-top:12px}
+.ulx-book-frame iframe{display:block;width:100%;height:clamp(430px,75vh,850px);border:0;background:#f5f5f5}
+.ulx-reader>.ulx-btn{margin:6px 8px 4px 0}
+.ulx-ramadan{background:linear-gradient(150deg,#fff9e7,#f0f8ef)!important;border-color:#d8c18b}
+.ulx-summary{font-weight:800;color:#1d624e!important}
+.ulx-days{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:13px 0}
+.ulx-day{padding:8px 4px;font-size:15px!important}
+.ulx-day.ulx-done:not([aria-pressed=true]){background:#d4f0dc!important;color:#14513d!important;border-color:#6fa985!important}
+.ulx-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ulx-form :is(h3,.ulx-actions,.ulx-summary,.ulx-ayah,.ulx-muted){grid-column:1/-1}
+.ulx-form label:has(textarea){grid-column:1/-1}
+.ulx-form input[type=checkbox]{width:18px;height:18px;accent-color:#16614e}
+.ulx-hifz-details summary{cursor:pointer;font-weight:800;color:#16614e;padding:12px;border-radius:10px;background:#e1eee4}
+.ulx-hifz-details[open] summary{margin-bottom:12px}
+.ulx-ayah{font:700 clamp(32px,6vw,48px)/1.9 'Amiri',Georgia,serif!important;background:#f3f7ed!important;border:1px solid #b7cdbb;padding:20px;border-radius:13px;text-align:center;min-height:115px;color:#153f33!important}
+.ulx-note-list{display:grid;gap:12px}.ulx-note{padding:14px;background:#f4f7ef;border:1px solid #ceddce;border-radius:12px}
+.ulx-note-text{white-space:pre-wrap;overflow-wrap:anywhere}.ulx-note>.ulx-btn{margin:4px 8px 4px 0}
+@media(max-width:820px){.ulx-home .ulx-results,.ulx-home .ulx-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.ulx-home-head{grid-template-columns:1fr}.ulx-days{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:480px){.ulx-home{padding:14px}.ulx-home .ulx-result-open{padding:9px 8px}.ulx-star{min-width:34px;padding:5px}.ulx-panel{padding:15px}.ulx-form{grid-template-columns:1fr}.ulx-book-frame iframe{height:64vh;min-height:380px}.ulx-actions .ulx-btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.ulx-panel *, .ulx-home *{scroll-behavior:auto!important;transition:none!important}}

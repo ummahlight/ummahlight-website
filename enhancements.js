@@ -45,3 +45,10 @@
   if (reciter) reciter.addEventListener('change', () => { try { localStorage.setItem('ummah-q-reciter',reciter.value); } catch {} });
   if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 })();
+
+// Optional December 31 learning and worship tools load after every existing module.
+function loadFaithTools() {
+  const css=document.createElement('link');css.rel='stylesheet';css.href='faith-tools.css';document.head.append(css);
+  import('./faith-tools.js').catch(error=>console.warn('UmmahLight optional tools:',error));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadFaithTools,{once:true});else loadFaithTools();
