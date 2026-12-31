@@ -1,1 +1,1 @@
-{"version":1,"include":["/api/adhan-audio","/api/community/*"],"exclude":[]}
+{"version":1,"include":["/api/adhan-audio","/api/community/*","/api/maqamat"],"exclude":[]}

@@ -88,32 +88,39 @@ function book(){
  const intro=make('p','The Assemblies of al Harîri, a renowned work of Arabic eloquence. Read all fifty assemblies in the historic two-volume English translation, with literary and grammatical notes.');
  const sections=make('div',undefined,'ulx-actions');
  const reader=make('div',undefined,'ulx-reader');reader.hidden=true;
- const details=make('p',undefined,'ulx-muted');const frameWrap=make('div',undefined,'ulx-book-frame');
- const fallback=make('p','The embedded digitised volumes require an internet connection. If the scanned-page viewer is slow, try the PDF view.');fallback.className='ulx-muted';
- const switcher=btn('Use PDF view',()=>load(current,!pdf));const close=btn('Close reader',()=>{reader.hidden=true;frameWrap.replaceChildren();scrollToEl(section)});
- reader.append(details,switcher,close,frameWrap,fallback);
+ const details=make('p',undefined,'ulx-muted');const frameWrap=make('div',undefined,'ulx-book-frame');const status=make('p',undefined,'ulx-muted');status.setAttribute('role','status');
+ const fallback=make('p','The historic translation is public domain. The searchable text is machine-transcribed and may contain OCR errors, especially in Arabic or footnotes. The scan remains the reference edition.');fallback.className='ulx-muted';
+ const switcher=btn('Use scanned edition',()=>load(current,mode==='text'?'scan':mode==='scan'?'pdf':'text'));const close=btn('Close reader',()=>{request++;reader.hidden=true;frameWrap.replaceChildren();scrollToEl(section)});
+ reader.append(details,switcher,close,status,frameWrap,fallback);
  const volumes=[
  {title:'Volume I · Assemblies 1–26',credit:'Thomas Chenery, 1867 · Williams and Norgate',id:'assembliesalhar00alhgoog'},
  {title:'Volume II · Assemblies 27–50',credit:'F. Steingass, 1898 · Royal Asiatic Society',id:'assembliesalhar01alhgoog'}
  ];
- let current=0,pdf=false;
- function load(i,asPdf=false){current=i;pdf=asPdf;const v=volumes[i];reader.hidden=false;details.textContent=v.title+' — '+v.credit+' · Public-domain University of Michigan scan, digitised for Internet Archive.';
-  switcher.textContent=asPdf?'Use scanned-page reader':'Use PDF view';
-  const f=make('iframe');f.title=v.title+' — Maqāmāt al-Ḥarīrī';f.referrerPolicy='strict-origin-when-cross-origin';
-  // Both modes are embedded; no navigation away from UmmahLight is needed.
-  f.src=asPdf?'https://archive.org/download/'+v.id+'/'+v.id+'.pdf':'https://archive.org/embed/'+v.id+'?ui=embed&view=1up';
-  f.loading='eager';f.setAttribute('allowfullscreen','');frameWrap.replaceChildren(f);
-  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));scrollToEl(reader);
+ let current=0,mode='text',request=0;const cached=new Map();
+ function textView(text,volume){const blocks=[];const paragraphs=text.replace(/\r/g,'').split(/\n\s*\n/);let chunk='';for(const para of paragraphs){if(chunk.length+para.length>8500&&chunk){blocks.push(chunk);chunk=''}if(para.length>10000){for(let i=0;i<para.length;i+=8500)blocks.push(para.slice(i,i+8500))}else chunk+=(chunk?'\n\n':'')+para}if(chunk)blocks.push(chunk);
+  const top=make('div',undefined,'ulx-book-top'),search=make('input');search.type='search';search.placeholder='Search this volume';search.setAttribute('aria-label','Search translation text');
+  const pageSelect=make('select');pageSelect.setAttribute('aria-label','Choose reading section');blocks.forEach((_,i)=>{const o=make('option','Reading section '+(i+1)+' of '+blocks.length);o.value=String(i);pageSelect.append(o)});
+  const content=make('div',undefined,'ulx-book-text');const label=make('p',undefined,'ulx-muted');let index=Math.min(blocks.length-1,Math.max(0,Number(obj(storage.get('book-position',{}))[volume])||0));
+  function show(i){index=Math.max(0,Math.min(blocks.length-1,i));content.textContent=blocks[index];pageSelect.value=String(index);label.textContent='Reading section '+(index+1)+' of '+blocks.length+' · digitised historical text';prev.disabled=index===0;next.disabled=index===blocks.length-1;const saved=obj(storage.get('book-position',{}));saved[volume]=index;storage.set('book-position',saved)}
+  const prev=btn('← Previous section',()=>show(index-1)),next=btn('Next section →',()=>show(index+1)),find=btn('Find next',()=>{const q=norm(search.value.trim());if(!q)return;for(let i=1;i<=blocks.length;i++){const k=(index+i)%blocks.length;if(norm(blocks[k]).includes(q)){show(k);return}}label.textContent='No matching passage in this volume.'});
+  pageSelect.addEventListener('change',()=>show(Number(pageSelect.value)));search.addEventListener('keydown',e=>{if(e.key==='Enter')find.click()});top.append(search,find,pageSelect,prev,next);frameWrap.replaceChildren(top,label,content);show(index);
+ }
+ async function load(i,kind='text'){const turn=++request;current=i;mode=kind;const v=volumes[i];reader.hidden=false;details.textContent=v.title+' — '+v.credit+' · Public-domain University of Michigan scan, digitised for Internet Archive.';
+  switcher.textContent=kind==='text'?'Use scanned edition':kind==='scan'?'Use PDF view':'Use searchable text';frameWrap.replaceChildren();buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));scrollToEl(reader);
+  if(kind==='text'){status.textContent='Loading the complete translated volume…';try{let text=cached.get(i);if(!text){const r=await fetch('/api/maqamat?volume='+(i+1));if(!r.ok)throw Error();text=await r.text();if(text.length<50000)throw Error();cached.set(i,text)}if(turn!==request||reader.hidden)return;textView(text,i+1);status.textContent='Full historic translation loaded. Search, select a reading section or continue from your saved place.'}catch{if(turn===request)status.textContent='The archive text is temporarily unavailable. Try the scanned edition or retry.'}return}
+  status.textContent='Loading the digitised historical edition…';const f=make('iframe');f.title=v.title+' — Maqāmāt al-Ḥarīrī';f.referrerPolicy='strict-origin-when-cross-origin';
+  f.src=kind==='pdf'?'https://archive.org/download/'+v.id+'/'+v.id+'.pdf':'https://archive.org/embed/'+v.id;
+  f.loading='eager';f.addEventListener('load',()=>{if(turn===request)status.textContent='Use the reader’s controls to turn pages. If content does not appear, return to the searchable text.'});frameWrap.replaceChildren(f);
  }
  const buttons=volumes.map((v,i)=>btn(v.title,()=>load(i)));sections.append(...buttons);
  openBook=i=>{if($('hadithReader')&&!$('hadithReader').hidden)$('hadithBack')?.click();$('hadithSearch').value='';$('hadithSearch').dispatchEvent(new Event('input'));load(i);};
  section.append(intro,sections,reader);
  catalog.after(section);
  const input=$('hadithSearch'),nativeReader=$('hadithReader');
- const refresh=()=>{const term=norm(input.value.trim());const match=!term||term.split(/\s+/).every(t=>norm('maqamat maqamatul al hariri hariri المقامات مقامات الحريري classical english translation literature assemblies').includes(t));section.hidden=!nativeReader.hidden||!match;if(term&&match){const empty=catalog.querySelector(':scope > p');if(empty&&empty.textContent.startsWith('No matching book'))empty.hidden=true;}if(section.hidden&&!reader.hidden){reader.hidden=true;frameWrap.replaceChildren();}};
+ const refresh=()=>{const term=norm(input.value.trim());const match=!term||term.split(/\s+/).every(t=>norm('maqamat maqamatul al hariri hariri المقامات مقامات الحريري classical english translation literature assemblies').includes(t));section.hidden=!nativeReader.hidden||!match;if(term&&match){const empty=catalog.querySelector(':scope > p');if(empty&&empty.textContent.startsWith('No matching book'))empty.hidden=true;}if(section.hidden&&!reader.hidden){request++;reader.hidden=true;frameWrap.replaceChildren();}};
  input.addEventListener('input',refresh);
  new MutationObserver(refresh).observe(nativeReader,{attributes:true,attributeFilter:['hidden']});
- new MutationObserver(()=>{if(!$('hadith').classList.contains('active')&&!reader.hidden){reader.hidden=true;frameWrap.replaceChildren()}}).observe($('hadith'),{attributes:true,attributeFilter:['class']});
+ new MutationObserver(()=>{if(!$('hadith').classList.contains('active')&&!reader.hidden){request++;reader.hidden=true;frameWrap.replaceChildren()}}).observe($('hadith'),{attributes:true,attributeFilter:['class']});
 }
 function ramadan(){
  const anchor=$('ramadanToday');if(!anchor)return;
